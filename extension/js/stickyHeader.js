@@ -103,15 +103,21 @@
 		// title's margins, which made the row close and open again and again at that spot)
 		let titleBottom = 0;
 
-		// Moves them, and sizes the empty boxes so whatever comes after them stays where it was
+		// Moves them, and gives each empty box the exact size and margins of what it stands for, so
+		// nothing on the page moves. (With only the title's height, the line between the title and
+		// the buttons moved up by the title's margins; Chrome keeps what's on screen in place, so it
+		// scrolled after it, which could close and open the row again at some spots, p7079858)
+		const holdPlace = (spot, element) => {
+			const style = getComputedStyle(element);
+			spot.style.height = `${element.offsetHeight}px`;
+			spot.style.margin = `${style.marginTop} 0 ${style.marginBottom}`;
+		};
 		const move = (into) => {
-			const next = buttons.nextElementSibling;
-			const before = next ? next.getBoundingClientRect().top : 0;
 			if (into) {
-				buttonsSpot.style.height = '';
+				holdPlace(titleSpot, title);
+				holdPlace(buttonsSpot, buttons);
 				title.before(titleSpot);
 				buttons.before(buttonsSpot);
-				titleSpot.style.height = `${title.offsetHeight}px`;
 				while (pagesList && pagination.firstChild && pagination.firstChild !== pagesList) {
 					info.append(pagination.firstChild);
 				}
@@ -123,10 +129,6 @@
 				buttonsSpot.replaceWith(buttons);
 			}
 			document.documentElement.classList.toggle('ih-topic-stuck', into);
-			if (into && next) {
-				const after = next.getBoundingClientRect().top;
-				buttonsSpot.style.height = `${Math.max(0, before - after)}px`;
-			}
 		};
 
 		return {
