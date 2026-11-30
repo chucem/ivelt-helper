@@ -23,7 +23,10 @@ function enchancePage(items) {
       const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ih-header-height')) || 0;
 
       postButtons.forEach(btn => {
-        const parent = btn.parentElement;
+        // The whole post, not the box of its text (#post_contentN): the forum floats an attached
+        // picture's box (dl.attachbox), so the text's box ended before the picture did and the
+        // buttons went away while the picture still filled the screen (p7077740; found by chucem)
+        const parent = btn.closest('.post') || btn.parentElement;
 
         const parentRect = parent.getBoundingClientRect();
         const btnRect = btn.getBoundingClientRect();
