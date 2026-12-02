@@ -394,7 +394,9 @@ function removeNestedQuotes(text) {
         return removeNestedQuotes(modifiedText);
     }
 
-    return modifiedText;
+    // The empty lines between the quote tag and the words: the writer left them to set the words
+    // apart from the quote above them, which is gone now (viewtopic.php?p=7086933)
+    return modifiedText.replace(/^(\s*\[quote[^\]]*\][ \t]*\r?\n)(?:[ \t]*\r?\n)+/, '$1');
 }
 
 
