@@ -27,6 +27,9 @@ function enchancePage(items) {
         // picture's box (dl.attachbox), so the text's box ended before the picture did and the
         // buttons went away while the picture still filled the screen (p7077740; found by chucem)
         const parent = btn.closest('.post') || btn.parentElement;
+        // "פרינט אשכול" (js/print.js) takes the buttons out of the page; after printing they have no
+        // parent, which threw on every scroll (p7088041)
+        if (!parent) return;
 
         const parentRect = parent.getBoundingClientRect();
         const btnRect = btn.getBoundingClientRect();
