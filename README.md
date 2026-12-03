@@ -31,18 +31,21 @@ Extra buttons next to the regular quote button on every post:
 * **Mention** (דערמאן) – insert an empty quote so the poster gets a notification (optionally copies it to the clipboard instead).
 * **Quote in another topic** – copy the post as a quote to paste in a different topic. It starts with the "קעפל: <topic>" link to the quoted post; or choose a מקור link at the end, both, or none. Optionally with its images, also the ones attached at the bottom.
 * **Who liked** – a small arrow on the like button opens the list of who liked the post, each name a link to their profile.
-* **Quote in the comments topic** – for topics that have a linked קאמענטארן topic, open a reply there with the post already quoted.
-* **Copy post link** – a plain click on the small post icon next to the author's name copies the post's link instead of opening it. Right-click and long-press work as before.
+* **Quote in the comments topic** – for topics that have a linked קאמענטארן topic, open a reply there with the post already quoted. A topic that isn't in the list works too when it links to its comments topic itself (in its first post, or in the writer's signature).
+* **Copy post link** – a plain click on the small post icon next to the author's name copies the post's link instead of opening it; <kbd>Shift</kbd>+click copies it as a "קעפל: <topic>" link, ready to paste in a reply. Right-click and long-press work as before.
+* **Copy topic link** – in a topic, a click on its title copies a "קעפל: <topic>" link to it, or only the address (a setting); <kbd>Shift</kbd>+click copies the other one, and <kbd>Ctrl</kbd>+click opens it as before.
 * **Profile card** – resting the mouse on a username (an author, a name in a quote, a mention) opens a card with everything their profile shows: avatar, online, rank, profile fields, contact links, statistics and signature. The mouse can move into the card to use its links.
 * **Double-click to like** – double-clicking a post (not on its words) likes it, with a small 👍 where you clicked. It never takes a like away. Off by default; turn it on in the settings.
 * Option to keep the post buttons visible while scrolling through a long post.
-* Option to keep the top bar (quick links, notifications and search) at the top while scrolling.
+* Option to keep the top bar (quick links, notifications and search) at the top while scrolling. With it, an option to also keep the topic's title and its buttons (reply, pages, and "first unread • N replies") as a third row under it, once you scroll past them.
+* In a locked topic, where the forum has no quote button, these buttons still show, and quoting in another topic or in the comments topic works there too.
 
 ### Notifications
 * Toolbar badge with your unread notification count, and optional browser notifications, even when אייוועלט isn't open.
 * Alert when new replies arrive in the topic you're reading, with a reload button.
 * Separate notification bells for quotes, thanks, mentions and private messages (ציטירט / באדאנקט / דערמאנט), grouped together; choose which kinds get their own bell. Older unread notifications that aren't in the bells show in a grey "+N", or, if you prefer, are counted in the general bell.
 * Button to hide read notifications on the notifications page.
+* **Mark read by kind** on the notifications page: next to "mark all read", a link for each kind with unread notifications (liked, quoted, mentioned, replies, private messages), with how many, marks only that kind read, also the ones on other pages.
 * Confirmation before "mark all as read", so it isn't clicked by accident.
 * A mention (@name) in a post links to that user's profile.
 
@@ -78,6 +81,7 @@ Extra buttons next to the regular quote button on every post:
 * The settings page shows the extension's version, where it was installed from (Chrome Web Store, Edge Add-ons or GitHub), and whether a newer version is out.
 * Shows when the list of comments topics was last updated.
 * A button to reset all the settings.
+* The settings are in groups, each in its own box, with a search box at the top and a "ניי" tag on the new ones. "וואס איז ניי?" by the version shows what's new again, and each line there about a setting opens the settings right at it.
 
 ### Other
 * Google search within the current topic, or across the whole site.

@@ -56,7 +56,8 @@
       { "icon": "quote-left", "yi": "ציטירט, באדאנקט, דערמאנט – יעדעס באזונדער", "en": "Separate bells for quotes, likes and mentions" },
       { "icon": "plus-circle", "yi": "גרויע +N פאר עלטערע אומגעליינטע", "en": "A grey +N for older unread ones" },
       { "icon": "refresh", "yi": "א מעלדונג ווען נייע תגובות קומען צו", "en": "Alert when new replies arrive" },
-      { "icon": "desktop", "yi": "בראוזער נאטיפיקאציעס פון אינבאקס", "en": "Browser notifications for your inbox" }
+      { "icon": "desktop", "yi": "בראוזער נאטיפיקאציעס פון אינבאקס", "en": "Browser notifications for your inbox" },
+      { "icon": "check", "yi": "צייכן אלס געליינט לויט סארט", "en": "Mark read by kind" }
     ],
     "url": "ivelt.com/forum/viewtopic.php?t=46302",
     "window": { "x": 56, "y": 126, "w": 744, "h": 480 },

@@ -1,78 +1,76 @@
-# Video script: what's new in 2.8.0
+# Video script: what's new in 2.9.0
 
-About a minute, fifteen scenes. Made like the store images: the real extension on the demo forum
-pages (`store-assets/source/`), with the made-up users from `demo.json` (בערל, זלמן, שמערל, מאטל),
-so no real account, post or private message is in it. The captions are in Yiddish, worded like
-the what's-new entry. The changes for a computer come first, the mobile ones after them.
-`store-assets/source/video.py` renders the scenes and builds the MP4.
+About a minute, 14 scenes. Made like 2.8.0's: the real extension on the demo forum pages
+(`store-assets/source/`), with the made-up users from `demo.json` (בערל, זלמן, שמערל, מאטל), so no
+real account, post or private message is in it. The captions are in Yiddish, worded like the
+what's-new entry and kept short. `store-assets/source/video.py` renders the scenes and builds the MP4.
 
 ---
 
 ### 1. Opening (4 s)
 **On screen:** a title card.
-**Caption:** אייוועלט העלפער 2.8.0 / די נייע זאכן
+**Caption:** אייוועלט העלפער 2.9.0 / די נייע זאכן
 
-### 2. More than one account (6 s)
-**On screen:** the extension menu with two saved accounts, בערל (signed in) and זלמן, each with
-their picture. The accounts card is framed in orange.
-**Caption:** בלייב אריינגעלאגט אין עטליכע אקאונטס, און טויש צווישן זיי פונעם עקסטענשען מעניו
+### 2. Mark read by kind (6 s)
+**On screen:** the notifications page. Next to "צייכן אלע אלס געליינט", the links for each kind with
+their counts (באדאנקט, דערמאנט, תגובה) are framed in orange.
+**Caption:** צייכן אלס געליינט לויט סארט, למשל נאר די באדאנקט
 
-### 3. Where to turn it on (5 s)
-**On screen:** the settings page, the "more than one account" setting framed.
+### 3. Copy the topic's link (5 s)
+**On screen:** a topic, its title clicked: the "קעפל לינק קאפירט ✓" tip over it. The title is framed.
+**Caption:** א קליק אויפן נאמען פונעם אשכול קאפירט א "קעפל: ..." לינק
+
+### 4. What lands in the reply box (5 s)
+**On screen:** the reply box right after pasting: `[url=https://www.ivelt.com/forum/viewtopic.php?t=…]קעפל: <the topic's
+title>[/url]`, framed.
+**Caption:** אין א תגובה ווערט עס א לינק מיט "קעפל: ..."
+
+### 5. How it looks (5 s)
+**On screen:** the forum's preview of that reply: the blue link "קעפל: <the topic's title>", framed.
+**Caption:** אזוי זעט עס אויס אין דער תגובה
+
+### 6. A post's link with the topic's heading (4 s)
+**On screen:** a post, the small icon next to the author Shift+clicked: the "קעפל לינק קאפירט ✓"
+tip, the icon framed. (Its preview would look like scene 5, so it isn't shown again.)
+**Caption:** Shift+קליק אויפן אייקאן ביי א תגובה קאפירט איר לינק מיט א "קעפל: ..."
+
+### 7. The topic row stays on top (6 s)
+**On screen:** a topic scrolled down: under the frozen bar, the third row with the topic's title,
+"שרייב תגובה" and the pages. The row is framed.
+**Caption:** דער נאמען פונעם אשכול מיט זיינע קנעפלעך בלייבט אויבן ביים סקראלן
+
+### 8. Where to turn it on (5 s)
+**On screen:** the settings page, the new topic-row option (under the frozen top bar) framed.
 **Caption:** מען צינדט עס אן אין די אנשטעלונגען
 
-### 4. The link to the quoted post (5 s)
-**On screen:** the settings page, the "link to the quoted post" choice framed.
-**Caption:** ציטירן אין אן אנדער אשכול: קעפל אויבן, מקור אונטן, ביידע, אדער גארנישט
+### 9. Locked topics (5 s)
+**On screen:** the top of a locked topic, like the real news topics (t=84957): "פארשפארט" with the
+lock instead of the reply button, framed; its first post starting with the centered link to its
+comments topic; the extension's buttons on that post framed, "ציטיר אינעם קאמענטארן אשכול" (💬)
+among them.
+**Caption:** אין א פארמאכטן אשכול ארבעטן די קנעפלעך אויך
 
-### 5. The notification bells (6 s)
-**On screen:** the settings page, the bell kinds and the grey "+N" setting framed.
-**Caption:** קלייב וועלכע נאטיפיקאציעס באקומען אן אייגן גלעקל
+### 10. Still quoting in the comments topic (5 s)
+**On screen:** the same locked topic; the 💬 button and the link to the comments topic framed.
+**Caption:** און מען קען ציטירן אינעם קאמענטארן אשכול, אויך ווען דער אשכול אליין לינקט צו אים
 
-### 6. Alt+H (4 s)
-**On screen:** the topic on a computer, the home page link framed.
-**Caption:** Alt+H טראגט צום הויפט בלאט, אפילו מיט אידישע קיבאורד
+### 11. The reply it opens (5 s)
+**On screen:** 💬 clicked: the reply page of the comments topic, with the "קעפל:" line and the post's
+quote already in the box, framed. (In a locked topic the extension reads the post from the private
+message quote page, since the forum's quote page refuses one.)
+**Caption:** עס עפנט זיך א תגובה אינעם קאמענטארן אשכול, מיט דעם ציטאט שוין אריינגעלייגט
 
-### 7. A PM with a quoted mention (6 s)
-**On screen:** a new private message quoting זלמן's post that mentions בערל: above the reply box, the
-preview shows the quote with **@בערל** as a blue, bold link to the profile (the mention is turned into
-a link the forum lets a PM send). Both are framed.
-**Caption:** א פריוואטע מעסעדזש מיט א ציטאט פון א תגובה וואו עס איז דא אן @ דערמאנונג לאזט זיך שיקן
+### 12. The settings page (6 s)
+**On screen:** the settings page in its new boxes; a word typed in the filter box at the top, only
+the matching settings left; a "ניי" tag framed.
+**Caption:** די אנשטעלונגען: אין גרופעס, מיט א זוך קעסטל און א "ניי" צייכן
 
-### 8. Mobile: cover (3 s)
-**On screen:** a title card, like the opening, before the mobile scenes.
-**Caption:** אויף מאבייל
+### 13. What's new, again (5 s)
+**On screen:** "וואס איז ניי?" next to the version clicked: the pop-up with 2.9.0, one of its
+setting links framed.
+**Caption:** "וואס איז ניי?" נעבן דער ווערסיע, מיט לינקס גלייך צו דער אנשטעלונג
 
-### 9. Mobile: search (5 s)
-**On screen:** the topic on mobile, the search icon tapped: the search box under the breadcrumbs,
-with the Google and advanced-search buttons framed.
-**Caption:** אויף מאבייל: דער זוך קנעפל עפנט א זוך קעסטל, מיט גוגל זוך
-
-### 10. Mobile: the reply box's buttons (5 s)
-**On screen:** the reply page on mobile, the toolbar as one panel with the Google Drive / Dropbox
-button in it, framed.
-**Caption:** אויף מאבייל: די קנעפלעך איבערן תגובה קעסטל זענען גרעסער, אין גלייכע שורות
-
-### 11. Mobile: the Google Drive / Dropbox menu (5 s)
-**On screen:** the same page, the Google Drive / Dropbox button tapped: its menu opens as a panel
-at the bottom of the screen. The button and the panel are framed.
-**Caption:** אויף מאבייל: דער Google Drive / Dropbox מעניו עפנט זיך אונטן אויפן סקרין
-
-### 12. Mobile: the link button (5 s)
-**On screen:** the reply page on mobile, "קוק דא" selected in the reply, the link button tapped: the
-window to add a link opens, with "קוק דא" in its words box. The window is framed.
-**Caption:** אויף מאבייל: דער לינק קנעפל עפנט דאס פענצטערל צו לייגן א לינק
-
-### 13. Mobile: quote selected words from the ⋯ menu (6 s)
-**On screen:** a few words selected in זלמן's post, the post's ⋯ menu open with
-"ציטיר אנגעצייכנט" framed.
-**Caption:** אויף מאבייל: ציטירן נאר די אנגעצייכנטע ווערטער ארבעט אויך פונעם ⋯ מעניו
-
-### 14. Mobile: quotes inside quotes (5 s)
-**On screen:** a post with quotes three levels deep, full width, framed.
-**Caption:** אויף מאבייל: ציטאטן אין ציטאטן ווערן נישט מער א שמאלע זייל
-
-### 15. Closing (5 s)
-**On screen:** a title card.
-**Caption:** אייוועלט העלפער 2.8.0 / עס קומט אליין אין א טאג ארום, אדער גלייך פון chrome://extensions /
-א יישר כח: קנאפער ידען
+### 14. Thanks (5 s)
+**On screen:** a closing card: Knapper's forum picture (his avatar,
+`https://www.ivelt.com/forum/download/file.php?avatar=5372_1774452904.png`) in the middle, his name under it.
+**Caption:** א ריזיגן יישר כח פאר קנאפער ידען!

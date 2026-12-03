@@ -7,16 +7,19 @@
 • דערמאן תגובה – דער שרייבער באקומט א נאטיפיקאציע.
 • ציטיר אין אנדערע אשכול – מיט דער "קעפל: ..." לינק צו דער תגובה (אדער א מקור לינק), און אויב מען וויל, מיט די בילדער.
 • ציטיר אינעם קאמענטארן אשכול – עפנט א תגובה דארט מיט דעם ציטאט שוין אריינגעלייגט.
-• קאפיר תגובה לינק – א קליק אויפן קליינעם אייקאן נעבן דעם נאמען פונעם שרייבער.
+• קאפיר תגובה לינק – א קליק אויפן קליינעם אייקאן נעבן דעם נאמען פונעם שרייבער (Shift+קליק מיט א "קעפל: ...").
+• קאפיר אשכול לינק – א קליק אויפן נאמען פונעם אשכול קאפירט א "קעפל: ..." לינק, אדער נאר דעם לינק.
+• די קנעפלעך ארבעטן אויך אין א פארמאכטן אשכול.
 • ווער האט באדאנקט – א קליינע פייל אויפן דאנק קנעפל ווייזט ווער עס האט באדאנקט.
 • דאבל-קליק צו באדאנקען א תגובה.
-• פראפייל קארטל – האלט די מויז אויף א נאמען צו זען זיין פראפייל.
+• פראפייל קארטל – האלט די מייזל אויף א נאמען צו זען זיין פראפייל.
 
 ★ נאטיפיקאציעס
 • א נומער אויפן אייקאן מיט וויפיל אומגעליינטע נאטיפיקאציעס עס זענען דא, און בראוזער נאטיפיקאציעס, אפילו ווען אייוועלט איז נישט אפן.
 • א מעלדונג ווען נייע תגובות קומען צו אינעם אשכול וואס מען ליינט.
 • באזונדערע נאטיפיקאציע גלעקלעך פאר ציטירט, באדאנקט, דערמאנט און פריוואטע מעסעדזשעס (מען קלייבט וועלכע), מיט א גרויען "+N" פאר עלטערע אומגעליינטע.
 • א @דערמאנונג אין א תגובה איז א לינק צום באנוצער'ס פראפייל.
+• צייכן אלס געליינט לויט סארט – למשל נאר די באדאנקט, מיט וויפיל עס זענען דא.
 
 ★ מערערע אקאונטס
 • בלייב אריינגעלאגט אין עטליכע אקאונטס, און טויש צווישן זיי פונעם עקסטענשען מעניו.
@@ -38,7 +41,7 @@
 ★ ליינען
 • א קליק אויף אן אשכול מיט נייע תגובות עפנט עס ביי דער ערשטער אומגעליינטער תגובה.
 • שענערע ספוילערס: די ווערטער און בילדער בלייבן צוגעדעקט אויף זייער פלאץ, א קליק ווייזט זיי, און מען קען זיי צוריק באהאלטן.
-• די אויבערשטע שורה (שנעלע לינקס, נאטיפיקאציעס און זוכן) קען בלייבן אויבן די גאנצע צייט.
+• די אויבערשטע שורה (שנעלע לינקס, נאטיפיקאציעס און זוכן) קען בלייבן אויבן די גאנצע צייט, אויב מען וויל מיט דעם נאמען פונעם אשכול און זיינע קנעפלעך.
 • 16 קאליר טעמעס, העל און טונקל.
 
 ★ אויף א טעלעפאן
@@ -50,6 +53,7 @@
 • גוגל זוך אינעם אשכול, אדער אין גאנץ אייוועלט.
 • פרינט עטליכע בלעטער אדער א גאנצן אשכול מיט איינמאל, אויב מען וויל מיט ווער עס האט באדאנקט.
 • א פאפ-אפ אויפן אייקאן מיט גיכע לינקס, אריינלאגן, און עמערזשענסי ארויסלאגן.
+• אנשטעלונגען אין גרופעס, מיט א זוך קעסטל.
 
 https://ivelthelper.com/
 
@@ -64,7 +68,9 @@ Most features can be turned on or off in the extension's settings, and they stay
 • Mention – the poster gets a notification.
 • Quote in another topic – with the "קעפל: ..." link to the post (or a source link), and the images if you want.
 • Quote in the comments topic – opens a reply there with the quote already in it.
-• Copy post link – one click on the small icon next to the author's name.
+• Copy post link – one click on the small icon next to the author's name (Shift+click with a "קעפל: ..." heading).
+• Copy topic link – a click on the topic's title copies a "קעפל: ..." link, or only the address.
+• The buttons work in locked topics too.
 • Who liked – a small arrow on the like button shows who liked the post.
 • Double-click a post to like it.
 • Profile card – rest the mouse on a name to see their profile.
@@ -74,6 +80,7 @@ Most features can be turned on or off in the extension's settings, and they stay
 • An alert when new replies arrive in the topic you're reading.
 • Separate notification bells for quotes, likes, mentions and private messages (you choose which), with a grey "+N" for older unread ones.
 • An @mention in a post links to that user's profile.
+• Mark read by kind – e.g. only the likes, with how many there are.
 
 ★ More than one account
 • Stay signed in to several accounts, and switch between them from the toolbar popup.
@@ -95,7 +102,7 @@ Most features can be turned on or off in the extension's settings, and they stay
 ★ Reading
 • Clicking a topic with new replies opens it at the first unread post.
 • Nicer spoilers: words and pictures stay covered in place until clicked, and can be covered again.
-• Optionally keep the top bar (quick links, notifications and search) at the top while scrolling.
+• Optionally keep the top bar (quick links, notifications and search) at the top while scrolling, with the topic's title and buttons if you want.
 • 16 color themes, light and dark.
 
 ★ On a phone
@@ -107,5 +114,6 @@ Most features can be turned on or off in the extension's settings, and they stay
 • Google search in the topic, or across all of אייוועלט.
 • Print several pages or a whole topic at once, optionally with who liked each post.
 • Toolbar popup with quick links, quick sign-in and emergency sign-out.
+• Settings in groups, with a search box.
 
 https://ivelthelper.com/
