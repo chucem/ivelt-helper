@@ -180,10 +180,12 @@ async function addBtn() {
     });
     if (needUpdating) {
         let navBar = document.querySelector('#nav-footer');
-        navBar.querySelectorAll('li.hidden:not(.responsive-menu)').forEach(si => {
+        navBar?.querySelectorAll('li.hidden:not(.responsive-menu)').forEach(si => {
             si.setAttribute('class', si.getAttribute('class').replace('hidden', ''))
         })
-        navBar.removeChild(navBar.getElementsByClassName('responsive-menu').item(0))
+        // not every page's bottom bar has a ⋯ menu; removing one that isn't there threw
+        // (viewtopic.php?t=82635&view=unread)
+        navBar?.querySelector('.responsive-menu')?.remove();
         parseDocument($('body'));
     }
 }
