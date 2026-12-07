@@ -148,6 +148,7 @@ async function addBtn() {
         })
 
         addUnderlineForQuoteBtn(btn);
+        if (!isPosting && !isPM) addDeletePostButton(btn);
 
         let contentElement = btn.parentElement.getElementsByClassName("content").item(0)
 
@@ -188,6 +189,65 @@ async function addBtn() {
         navBar?.querySelector('.responsive-menu')?.remove();
         parseDocument($('body'));
     }
+    // The forum sometimes fills the signed-in user's profile menu after the post buttons.
+    // Wait for that link so ownership is checked by user number, even with the name hidden.
+    if (!isPosting && !isPM) addDeleteButtonsWhenProfileReady();
+}
+
+function addDeleteButtonsWhenProfileReady() {
+    const header = document.getElementById('username_logged_in');
+    if (!header || header.querySelector('a[href*="mode=viewprofile"]')) return;
+    const observer = new MutationObserver(() => {
+        if (!header.querySelector('a[href*="mode=viewprofile"]')) return;
+        observer.disconnect();
+        document.querySelectorAll('.post-buttons').forEach(addDeletePostButton);
+        parseDocument($('body'));
+    });
+    observer.observe(header, { childList: true, subtree: true });
+}
+
+function addDeletePostButton(buttons) {
+    if (buttons.querySelector('.ih-delete-post')) return;
+    const post = buttons.closest('.post');
+    const ownProfile = document.querySelector('#username_logged_in a[href*="mode=viewprofile"]');
+    const author = post?.querySelector('.postprofile .username, .postprofile .username-coloured');
+    if (!ownProfile || !author) return;
+    const userID = link => new URL(link.href, location.href).searchParams.get('u');
+    if (!userID(ownProfile) || userID(ownProfile) !== userID(author)) return;
+
+    const edit = Array.from(buttons.querySelectorAll('a[href]')).find(link => {
+        const url = new URL(link.href, location.href);
+        return url.origin === location.origin && url.pathname === '/forum/posting.php' &&
+            url.searchParams.get('mode') === 'edit' && post.id === 'p' + url.searchParams.get('p');
+    });
+    if (!edit) return;
+    const address = new URL(edit.href, location.href);
+    address.hash = 'ivelt-helper-delete';
+    const button = createButton(address.href, 'fa-trash', 'אויסמעקן תגובה: עפן רעדאגיר מיט א פונקט, דערנאך דריק שיק', 'אויסמעקן תגובה', null);
+    button.a.classList.add('ih-delete-post');
+    edit.closest('li').after(button.li);
+}
+
+// Open the normal editor and let the user press Send to save.
+// Consume the fragment once, so a refresh cannot overwrite further typing.
+function preparePostDeletion() {
+    const address = new URL(location.href);
+    if (address.pathname !== '/forum/posting.php' || address.searchParams.get('mode') !== 'edit' ||
+        !/^\d+$/.test(address.searchParams.get('p') || '') || address.hash !== '#ivelt-helper-delete') return;
+    const form = document.querySelector('#postform');
+    const message = form?.querySelector('textarea[name="message"]');
+    if (!message || !form.querySelector('[name="post"]')) return;
+    const action = new URL(form.getAttribute('action') || address.href, address.href);
+    if (action.origin !== address.origin || action.pathname !== address.pathname ||
+        action.searchParams.get('mode') !== 'edit' || action.searchParams.get('p') !== address.searchParams.get('p')) return;
+
+    address.hash = '';
+    history.replaceState(history.state, '', address.href);
+    message.value = '.';
+    message.dispatchEvent(new Event('input', { bubbles: true }));
+    message.focus();
+    message.setSelectionRange(1, 1);
+    iveltNotify('די תגובה איז גרייט צום אויסמעקן. דריק "שיק" צו היטן דעם פונקט.', 10000);
 }
 
 function addSimpleButton(btn, href, customClass, title, text, onclick, itext=""){
@@ -720,6 +780,8 @@ async function quoteInOtherTopic(url, postID, targetTopicId, imageData) {
     }
 }
 
+
+preparePostDeletion();
 
 whenIveltSettingsReady(() => {
     TOPIC_MAPPING_EXPIRE = iveltSetting("cachedTopicMappingExpire");
