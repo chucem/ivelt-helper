@@ -26,6 +26,7 @@ Most features can be turned on or off on the extension's settings page (right-cl
 
 ### Post buttons
 Extra buttons next to the regular quote button on every post:
+* **Delete your response** – beside Edit on your own editable posts. Opens the normal edit page with the message replaced by `.`; click **Send** to save it. The subject and attachments are kept.
 * **Quote last only** – for posts with nested quotes, quote just the last reply.
 * **Quote a selection** – select some words in a post and that post's ציטיר button turns into "ציטיר אנגעצייכנט" (with another icon); clicking it adds just those words as a quote, where your cursor is in the reply. Optionally it then jumps down to the reply box, ready to type after the quote. On a phone (or zoomed in) it works from the post's ⋯ menu too.
 * **Mention** (דערמאן) – insert an empty quote so the poster gets a notification (optionally copies it to the clipboard instead).
