@@ -15,12 +15,14 @@ const preferencesOptions = [
 	'quoteSourceLink',
 	'stickyPostButtons',
 	'stickyHeader',
+	'stickyHeaderCrumbs',
 	'stickyTopicBar',
 	'compactQuotesMobile',
 	'titleOpensUnread',
 	'doubleClickLike',
 	'ShowMultiNotifs',
 	'olderNotifsPlus',
+	'bellMarkAllRead',
 	'splitQuotedNotifs',
 	'splitLikedNotifs',
 	'splitMentionedNotifs',
@@ -176,7 +178,7 @@ function postSettingChange(items){
 
 	// only means something with the bells split
 	if(items.hasOwnProperty('ShowMultiNotifs')){
-		['olderNotifsPlus', 'splitQuotedNotifs', 'splitLikedNotifs', 'splitMentionedNotifs', 'splitPmNotifs']
+		['olderNotifsPlus', 'bellMarkAllRead', 'splitQuotedNotifs', 'splitLikedNotifs', 'splitMentionedNotifs', 'splitPmNotifs']
 			.forEach(id => document.getElementById(id).disabled = !items.ShowMultiNotifs);
 	}
 
@@ -454,9 +456,22 @@ function initSettingsFilter(){
 			row.classList.toggle('filtered-out', !match);
 			if(match) shown++;
 		});
-		panel.querySelectorAll('.settings-group, .row-pair').forEach(box => {
+		// the shortcuts box is one row with a list: only its matching lines, and a heading only over
+		// a list that has some
+		panel.querySelectorAll('.aaa li').forEach(line => {
+			line.classList.toggle('filtered-out', !words.every(word => fold(line.textContent).includes(word)));
+		});
+		panel.querySelectorAll('.aaa .row').forEach(row => {
+			if(!row.querySelector('li:not(.filtered-out)')) row.classList.add('filtered-out');
+			const heading = row.previousElementSibling;
+			if(heading && heading.tagName === 'H2') heading.classList.toggle('filtered-out', row.classList.contains('filtered-out'));
+		});
+		panel.querySelectorAll('.settings-group, .row-pair, .aaa').forEach(box => {
 			box.classList.toggle('filtered-out', !box.querySelector('.row:not(.filtered-out)'));
 		});
+		// The shortcuts box is wider than the settings column and normally sits below the credits.
+		// With only a few settings left it would ride up over them, so while filtering it fits the column
+		panel.classList.toggle('filtering', words.length > 0);
 		none.classList.toggle('hidden', shown > 0);
 	};
 	input.addEventListener('input', filter);

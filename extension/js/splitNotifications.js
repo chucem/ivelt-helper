@@ -122,6 +122,7 @@ function splitNotifications() {
       const dropdown = createDropdown(type, label, items, './ucp.php?i=ucp_notifications', 'ווייז אלע');
       li.querySelector('.dropdown-extended').replaceWith(dropdown);
       handleMarkRead(dropdown, link);
+      addMarkAllRead(dropdown, link, label);
 
       // Opened and closed by phpBB's own dropdown code, like the original bell: it keeps the
       // dropdown on screen (on a phone the bells are near the left edge) and closes it on a
@@ -165,6 +166,147 @@ function splitNotifications() {
         }
         document.title = document.title.replace(/^\((\d+)\)\s*/, (match, count) => count > 1 ? `(${count - 1}) ` : '');
       }, true);
+    }
+
+    // "צייכן אלס געליינט" in a bell's header, like the forum's own in the general bell (whose link
+    // marks every kind, so it can't be used here). Asked on the forum, viewtopic.php?p=7091962.
+    // Only the newest notifications come with the page, so the notifications pages are read one by
+    // one for this kind's unread ones, older ones too, until the page title's unread count is found
+    // (as on the notifications page, js/pageEnhancements.js). The box asks first, with how many, and
+    // then the notifications page's own "mark read" form is sent with their numbers
+    function addMarkAllRead(dropdown, bellLink, kind) {
+      if (iveltSetting('bellMarkAllRead') === false) return;
+      const header = dropdown.querySelector('.header');
+      if (!header) return;
+
+      const LABEL = 'צייכן אלס געליינט';
+      const FAILED = 'עס האט נישט געארבעט, פרוביר נאכאמאל';
+      const wrap = document.createElement('span');
+      wrap.className = 'header_settings';
+      const link = document.createElement('a');
+      link.href = '#';
+      link.textContent = LABEL;
+      link.title = `פארצייכן אלע אומגעליינטע "${kind}" נאטיפיקאציעס אלס געליינט, אויך די עלטערע וואס זענען נישט דא`;
+      wrap.appendChild(link);
+      header.appendChild(wrap);
+
+      let busy = false;
+      link.addEventListener('click', async (event) => {
+        event.preventDefault();
+        if (busy) return;
+        busy = true;
+        link.textContent = 'זוכט…';
+        try {
+          const found = await findUnread(kind);
+          if (!found) {
+            alert(FAILED);
+            return;
+          }
+          if (!found.ids.length) {
+            alert(`עס זענען נישטא קיין אומגעליינטע "${kind}" נאטיפיקאציעס`);
+            return;
+          }
+          const question = found.ids.length === 1
+            ? `פארצייכן די אומגעליינטע "${kind}" נאטיפיקאציע אלס געליינט?`
+            : `פארצייכן די ${found.ids.length} אומגעליינטע "${kind}" נאטיפיקאציעס אלס געליינט?`;
+          if (!confirm(question)) return;
+          link.textContent = 'צייכנט…';
+          if (!(await sendMarkRead(found))) {
+            alert(FAILED);
+            return;
+          }
+          showBellRead(dropdown, bellLink, found.ids.length);
+        } finally {
+          busy = false;
+          link.textContent = LABEL;
+        }
+      });
+    }
+
+    // This kind's unread notification numbers from the notifications pages, and the first page's form
+    // (with its token) to send them back. Null when a page couldn't be read (Cloudflare's check page,
+    // signed out)
+    async function findUnread(kind) {
+      const ids = new Set();
+      let form = null;
+      let unreadInAll = 0;
+      let foundInAll = 0;
+      for (let start = 0, pages = 1; start < pages; ) {
+        const response = await fetch(`./ucp.php?i=ucp_notifications&start=${start}`);
+        if (!response.ok) return null;
+        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const pageForm = page.getElementById('ucp');
+        if (!pageForm) return null;
+        if (!form) {
+          form = pageForm;
+          unreadInAll = parseInt((page.title.match(/^\((\d+)\)/) || [])[1], 10) || 0;
+        }
+        pageForm.querySelectorAll('li.row').forEach(row => {
+          const box = row.querySelector('input[name="mark[]"]');
+          const rowKind = row.querySelector('.notifications_title strong, .notifications_title b')?.textContent.trim() || '';
+          if (!box || box.disabled) return;
+          foundInAll++;
+          if (rowKind.startsWith(kind)) ids.add(box.value);
+        });
+        // once as many unread as the title says are found, the other pages have none
+        if (foundInAll >= unreadInAll) break;
+
+        const pagination = page.querySelector('.action-bar.bar-top .pagination');
+        const total = parseInt(pagination?.querySelector(':scope > strong')?.textContent, 10) || 0;
+        const perPage = parseInt(pagination?.querySelector('[data-per-page]')?.dataset.perPage, 10) || 50;
+        pages = total;
+        start += perPage;
+        // one by one, a little apart, so the forum's protection doesn't take it for an attack
+        if (start < pages) await new Promise(resolve => setTimeout(resolve, 300));
+      }
+      return { ids: [...ids], form };
+    }
+
+    // The notifications page's form, as its "mark read" button sends it, with only these numbers
+    async function sendMarkRead({ ids, form }) {
+      const data = new FormData(form);
+      data.delete('mark[]');
+      ids.forEach(id => data.append('mark[]', id));
+      const submit = form.querySelector('input[type="submit"][name="submit"]');
+      data.set('submit', submit ? submit.value : '1');
+      try {
+        const action = new URL(form.getAttribute('action') || './ucp.php?i=ucp_notifications', location.href);
+        const response = await fetch(action, { method: 'POST', body: data });
+        if (!response.ok) return false;
+        // the page that comes back may still list some of them as unread: then it didn't take
+        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        return !ids.some(id => page.querySelector(`input[name="mark[]"][value="${id}"]:not([disabled])`));
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // After marking: this bell's rows turn read and its count goes, the page title counts that many
+    // fewer, and the grey "+N" loses the older ones that weren't in the bell
+    function showBellRead(dropdown, bellLink, marked) {
+      const rows = [...dropdown.querySelectorAll('li.bg1, li.bg2')];
+      rows.forEach(row => {
+        row.classList.remove('bg1', 'bg2');
+        row.querySelector('a.mark_read')?.remove();
+        const notificationLink = row.querySelector('a[data-real-url]');
+        if (notificationLink) notificationLink.href = notificationLink.getAttribute('data-real-url');
+      });
+      bellLink?.querySelector('strong.badge')?.remove();
+      document.title = document.title.replace(/^\((\d+)\)\s*/, (match, count) => count > marked ? `(${count - marked}) ` : '');
+
+      const older = marked - rows.length;
+      const moreBadge = document.querySelector('#more_unread_notifications strong.badge');
+      if (older > 0 && moreBadge) {
+        const left = (parseInt(moreBadge.textContent.replace('+', ''), 10) || 0) - older;
+        if (left > 0) moreBadge.textContent = `+${left}`;
+        else document.getElementById('more_unread_notifications').remove();
+      } else if (older > 0) {
+        // with "olderNotifsPlus" off the general bell counted them
+        const generalBadge = originalLI.querySelector('a.dropdown-trigger strong.badge');
+        const left = (parseInt(generalBadge?.textContent, 10) || 0) - older;
+        if (left > 0) generalBadge.textContent = left;
+        else generalBadge?.remove();
+      }
     }
 
     function registerDropdown(link, dropdown) {
