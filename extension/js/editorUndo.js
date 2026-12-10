@@ -14,11 +14,12 @@
     const MAX_STEPS = 300;
     const GROUP_MS = 1000; // typing faster than this stays in one step
 
-    const UNDO_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">'
-        + '<path fill="currentColor" d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62A7.95 7.95 0 0 1 12.5 10.5c3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/>'
+    // Material Symbols undo / redo (the thin U-turn arrows most editors use)
+    const UNDO_ICON = '<svg viewBox="0 -960 960 960" width="20" height="20" aria-hidden="true">'
+        + '<path fill="currentColor" d="M280-200v-80h284q63 0 109.5-40T720-420q0-60-46.5-100T564-560H312l104 104-56 56-200-200 200-200 56 56-104 104h252q97 0 166.5 63T800-420q0 94-69.5 157T564-200H280Z"/>'
         + '</svg>';
-    const REDO_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">'
-        + '<path fill="currentColor" d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/>'
+    const REDO_ICON = '<svg viewBox="0 -960 960 960" width="20" height="20" aria-hidden="true">'
+        + '<path fill="currentColor" d="M396-200q-97 0-166.5-63T160-420q0-94 69.5-157T396-640h252L544-744l56-56 200 200-200 200-56-56 104-104H396q-63 0-109.5 40T240-420q0 60 46.5 100T396-280h284v80H396Z"/>'
         + '</svg>';
 
     const valueProp = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
