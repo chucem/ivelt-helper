@@ -15,6 +15,7 @@ const preferencesOptions = [
 	'quoteSourceLink',
 	'stickyPostButtons',
 	'stickyHeader',
+	'stickyHeaderCrumbs',
 	'stickyTopicBar',
 	'compactQuotesMobile',
 	'titleOpensUnread',

@@ -11,6 +11,12 @@ html.ih-header-stuck #page-header > .navbar {
     box-shadow: 0 2px 6px rgb(0 0 0 / 20%);
 }
 
+/* stickyHeaderCrumbs off: the breadcrumbs row is left out while frozen (its search icon was moved to
+   the top row, js/stickyHeader.js) */
+html.ih-header-stuck.ih-no-crumbs #page-header > .navbar #nav-breadcrumbs {
+    display: none;
+}
+
 /* A jump to a post (#p123) leaves its top visible under the bar */
 html.ih-sticky-header {
     scroll-padding-top: calc(var(--ih-header-height, 0px) + 6px);
@@ -60,7 +66,7 @@ html.ih-topic-stuck #page-header > .navbar {
 }
 .ih-sticky-topic > h2.topic-title {
     flex: 1 1 auto;
-    min-width: 60px;
+    min-width: 120px; /* the buttons and pages never squeeze it to a few letters */
     margin: 0;
     font-size: 1.4em;
     line-height: 1.5;
@@ -82,15 +88,41 @@ html.ih-topic-stuck #page-header > .navbar {
 .ih-sticky-topic > .action-bar > .pagination {
     white-space: nowrap;
 }
-/* the frozen bar has a search icon already, and the row has no room for the box */
+/* "search this topic" (the bar's search icon is for the whole forum): only its search button, which
+   opens the box (js/stickyHeader.js); the box closes again when it's left empty. The Google box
+   next to it is left out. Not where the whole list of pages doesn't fit */
 .ih-sticky-topic > .action-bar > .search-box {
-    display: none;
+    display: flex;
 }
-/* "first unread • N replies", moved out of the pages box to sit by the title */
+.ih-sticky-topic #g_search_keywords {
+    display: none !important;
+}
+.ih-sticky-topic > .action-bar > .search-box .inputbox {
+    width: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border-width: 0 !important;
+    transition: width 0.15s;
+}
+.ih-sticky-topic > .action-bar > .search-box:focus-within .inputbox,
+.ih-sticky-topic > .action-bar > .search-box .inputbox:not(:placeholder-shown) {
+    width: 160px !important;
+    padding: 2px 4px !important;
+    border-width: 1px !important;
+}
+@media (max-width: 1000px) {
+    .ih-sticky-topic > .action-bar > .search-box {
+        display: none !important;
+    }
+}
+/* "first unread • N replies", in a box of its own, still by the page numbers (on a phone by the
+   title, js/stickyHeader.js) */
 .ih-sticky-topic-info {
+    white-space: nowrap;
+}
+.ih-sticky-topic > .ih-sticky-topic-info {
     flex: 0 0 auto;
     font-size: 11px;
-    white-space: nowrap;
 }
 /* Where the whole list of pages doesn't fit next to the title: only what fits on one line (the
    page-jump button, the arrows and the page it's on). !important: the forum's own phone style
