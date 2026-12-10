@@ -2,7 +2,8 @@
 .ivu-buttons {
     display: inline-flex;
     vertical-align: middle;
-    margin-inline-end: 6px;
+    /* the same 4px as between the forum's own buttons, between the two and after them */
+    gap: 4px;
 }
 .ivu-button {
     display: inline-flex;
