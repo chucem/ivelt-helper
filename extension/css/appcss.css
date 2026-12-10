@@ -198,3 +198,23 @@ html .imcger-quote-button {
 .ih-nowrap {
     white-space: nowrap;
 }
+
+/* Printing (the forum's own and ours, js/print.js): the forum keeps #wrap at least 625px wide,
+   and only lowers that on a phone screen, not on paper. In a right-to-left page whatever
+   doesn't fit is cut off at the left edge, so at a bigger scale or on narrow paper the
+   start of every line was missing. Let the page shrink to the paper instead. */
+@media print {
+    #wrap {
+        min-width: 0 !important;
+    }
+    .postbody .content img,
+    .postimage {
+        max-width: 100% !important;
+        height: auto !important;
+    }
+    /* the quick reply box has wide fields that still don't fit, and it's nothing to print */
+    #qr_postform,
+    #qr_editor_div {
+        display: none !important;
+    }
+}
