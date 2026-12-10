@@ -146,6 +146,24 @@
         return parseFloat(match[1].replace(',', '.')) * Math.pow(1024, power);
     }
 
+    // Which kinds of files the forum takes as attachments, and the most each may be, from the
+    // uploader's settings in the page (phpBB's plupload "mime_types": per group its extensions, and a
+    // max_file_size of its own, 0 = the general limit). Archives, for one, can only be 256 KB.
+    // Null when it isn't found: then only the general limit is checked
+    function readAttachRules() {
+        const code = Array.from(document.scripts).map(s => s.textContent).find(t => t.includes('mime_types:'));
+        if (!code) return null;
+        const list = code.slice(code.indexOf('mime_types:'));
+        const section = list.slice(0, list.indexOf(']') + 1);
+        const rules = new Map(); // extension -> its own limit in bytes, or 0
+        const group = /extensions:\s*'([^']*)',\s*max_file_size:\s*(\d+)/g;
+        let match;
+        while ((match = group.exec(section))) {
+            match[1].split(',').forEach(ext => ext && rules.set(ext.trim().toLowerCase(), Number(match[2])));
+        }
+        return rules.size ? rules : null;
+    }
+
     function el(tag, className, text) {
         const node = document.createElement(tag);
         if (className) node.className = className;
@@ -1111,6 +1129,18 @@
         // --- Too-big attachments: remember what was just picked for the forum's own
         // uploader, and when the forum then reports an error, offer Drive instead ---
         const attachLimit = readAttachLimit();
+        const attachRules = readAttachRules();
+        // why the forum won't take a file: 'kind' (not an allowed kind), 'size' (too big), or null
+        const attachProblem = (file) => {
+            const ext = (file.name.match(/\.([^.]+)$/) || [])[1];
+            if (attachRules && !attachRules.has((ext || '').toLowerCase())) return 'kind';
+            const limit = (attachRules && attachRules.get(ext.toLowerCase())) || attachLimit;
+            return limit && file.size > limit ? 'size' : null;
+        };
+        const limitOf = (file) => {
+            const ext = ((file.name.match(/\.([^.]+)$/) || [])[1] || '').toLowerCase();
+            return (attachRules && attachRules.get(ext)) || attachLimit;
+        };
         let tooBig = [];
         let tooBigAt = 0;
         let errorRowsAtPick = 0;
@@ -1118,7 +1148,7 @@
         const countErrorRows = () => document.querySelectorAll('#file-list .file-error').length;
 
         const notePicked = (files) => {
-            const big = Array.from(files || []).filter(f => f.size > attachLimit);
+            const big = Array.from(files || []).filter(f => attachProblem(f));
             if (!big.length) return;
             tooBig = big;
             tooBigAt = Date.now();
@@ -1144,15 +1174,29 @@
             const alertShown = isVisible(document.getElementById('phpbb_alert'));
             const rowFailed = countErrorRows() > errorRowsAtPick;
             if (alertShown || rowFailed) {
-                showOffer(tooBig);
+                showOffer(tooBig, alertShown);
                 tooBig = [];
             }
         };
+        // The offer is shown in the forum's own error box ("שטרויכלונג ..."); when that's closed
+        // without it, the offer stays, as a bar under the attach buttons
+        const offerHome = () => {
+            if (attachButtons) attachButtons.after(offer);
+            else wrap.after(offer);
+            offer.classList.remove('ivd-in-alert');
+        };
+        const onAlertChange = () => {
+            const alertBox = document.getElementById('phpbb_alert');
+            if (offer.classList.contains('ivd-in-alert') && !isVisible(alertBox)) offerHome();
+        };
 
-        if (attachLimit) {
+        if (attachLimit || attachRules) {
             document.addEventListener('change', onPickChange, true);
             document.addEventListener('drop', onDrop, true);
-            const observer = new MutationObserver(onPageChange);
+            const observer = new MutationObserver(() => {
+                onPageChange();
+                onAlertChange();
+            });
             observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class'] });
             cleanups.push(() => {
                 document.removeEventListener('change', onPickChange, true);
@@ -1161,17 +1205,37 @@
             });
         }
 
-        function showOffer(files) {
+        function showOffer(files, inAlert) {
             offerFiles = files;
-            const what = files.length > 1 ? `${files.length} פיילס זענען` : `"${files[0].name}" איז`;
-            offerText.textContent = `⚠️ ${what} צו גרויס פאר אן עטעטשמענט (ביז ${formatSize(attachLimit)}).`;
+            const kinds = files.map(attachProblem);
+            if (files.length > 1) {
+                offerText.textContent = kinds.every(kind => kind === 'size')
+                    ? `⚠️ ${files.length} פיילס זענען צו גרויס פאר אן עטעטשמענט.`
+                    : `⚠️ ${files.length} פיילס קענען נישט ארויף אלס עטעטשמענט.`;
+            } else if (kinds[0] === 'kind') {
+                offerText.textContent = `⚠️ "${files[0].name}" קען נישט ארויף אלס עטעטשמענט (אזא סארט פייל איז נישט ערלויבט).`;
+            } else {
+                offerText.textContent = `⚠️ "${files[0].name}" איז צו גרויס פאר אן עטעטשמענט (ביז ${formatSize(limitOf(files[0]))}).`;
+            }
             offerBtnText.textContent = (files.length > 1 ? 'לייג זיי ארויף אויף ' : 'לייג עס ארויף אויף ') + buttonLabel;
+            const alertBox = inAlert && document.getElementById('phpbb_alert');
+            if (alertBox && isVisible(alertBox)) {
+                // the error box already says what's wrong: just the button, under its text
+                (alertBox.querySelector('.alert_text') || alertBox.lastElementChild).after(offer);
+                offer.classList.add('ivd-in-alert');
+            } else {
+                offerHome();
+            }
             offer.hidden = false;
         }
 
         offerBtn.addEventListener('click', () => {
             if (busy || !offerFiles) return;
             offer.hidden = true;
+            if (offer.classList.contains('ivd-in-alert')) {
+                document.querySelector('#phpbb_alert .alert_close')?.click();
+                offerHome();
+            }
             openWith(offerFiles);
         });
 
