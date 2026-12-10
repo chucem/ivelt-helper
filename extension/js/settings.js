@@ -455,6 +455,16 @@ function initSettingsFilter(){
 			row.classList.toggle('filtered-out', !match);
 			if(match) shown++;
 		});
+		// the shortcuts box is one row with a list: only its matching lines, and a heading only over
+		// a list that has some
+		panel.querySelectorAll('.aaa li').forEach(line => {
+			line.classList.toggle('filtered-out', !words.every(word => fold(line.textContent).includes(word)));
+		});
+		panel.querySelectorAll('.aaa .row').forEach(row => {
+			if(!row.querySelector('li:not(.filtered-out)')) row.classList.add('filtered-out');
+			const heading = row.previousElementSibling;
+			if(heading && heading.tagName === 'H2') heading.classList.toggle('filtered-out', row.classList.contains('filtered-out'));
+		});
 		panel.querySelectorAll('.settings-group, .row-pair, .aaa').forEach(box => {
 			box.classList.toggle('filtered-out', !box.querySelector('.row:not(.filtered-out)'));
 		});
