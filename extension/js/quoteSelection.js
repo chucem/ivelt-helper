@@ -10,6 +10,10 @@
 // each one, so the copy is marked too. Tapping ⋯ clears the selection on a touch screen, so the
 // selected words are kept while that menu is being used, and quoted from what was kept.
 //
+// Selected words with formatting (a link, bold, a color, a smiley, a picture…) are quoted with it:
+// the post's own BBCode is read from its quote page, and the selected part is cut out of it (see
+// bbcodeOfSelection). Plain words are quoted as they are, without asking the forum.
+//
 // Runs as a content script (isolated world), controlled by the "quoteSelection" setting.
 
 (function () {
@@ -79,12 +83,24 @@
             if (!link || Date.now() < doneUntil) return;
             event.preventDefault();
             event.stopImmediatePropagation();
-            const end = addQuote(marked.content, selectedText(marked.content, marked.range));
+            const content = marked.content;
+            const text = selectedText(content, marked.range);
+            const selection = window.getSelection();
+            const range = selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+            const quoteHref = link.getAttribute('href');
             showDone();
-            window.getSelection().removeAllRanges();
-            if (jumpToReply) {
-                closeMenu(link);
-                goToReply(end);
+            selection.removeAllRanges();
+            const finish = (quoted) => {
+                const end = addQuote(content, quoted);
+                if (jumpToReply) {
+                    closeMenu(link);
+                    goToReply(end);
+                }
+            };
+            if (range && hasFormatting(range, content)) {
+                bbcodeOfSelection(quoteHref, range, content).then((bbcode) => finish(bbcode || text));
+            } else {
+                finish(text);
             }
         }, true);
     }
@@ -169,6 +185,120 @@
             selection.addRange(clipped);
         }
         return selection.toString().trim();
+    }
+
+    // Whether the selected words have any formatting: inside the selection, or around all of it
+    // (a few words from the middle of a bold line, or of a link)
+    const FORMATTING = 'a, b, strong, i, em, u, s, strike, del, ins, sup, sub, font, span[style], img, code, ul, ol, li, table';
+    function hasFormatting(range, content) {
+        const fragment = range.cloneContents();
+        if (fragment.querySelector(FORMATTING)) return true;
+        let node = range.commonAncestorContainer;
+        if (node.nodeType !== Node.ELEMENT_NODE) node = node.parentElement;
+        for (; node && node !== content && content.contains(node); node = node.parentElement) {
+            if (node.matches(FORMATTING)) return true;
+        }
+        return false;
+    }
+
+    // The selected part of the post as BBCode: the post's source from its quote page (inside the
+    // [quote] the forum puts around it), with the tags taken out to find the selected words in it.
+    // The cut is closed where it ends inside a tag, and opened where it starts inside one. Null when
+    // the page can't be read or the words aren't found (then the plain words are quoted)
+    async function bbcodeOfSelection(quoteHref, range, content) {
+        try {
+            const response = await fetch(quoteHref);
+            if (!response.ok) return null;
+            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const message = page.querySelector('#message');
+            const wrapped = message && message.value;
+            const inner = wrapped && wrapped.match(/^\s*\[quote[^\]]*\]\n?([\s\S]*?)\n?\[\/quote\]\s*$/i);
+            if (!inner) return null;
+            return cutBBCode(inner[1], range, content);
+        } catch (e) {
+            return null;
+        }
+    }
+
+    // A tag: [b], [/b], [color=#f00], [url=…], [*]
+    const TAG = /\[(\/?)([a-z*][a-z0-9_*]*)(=[^\]]*)?(?:\s[^\]]*)?\]/gi;
+    // What these hold isn't shown as text (a picture, an attachment's file name)
+    const HIDDEN_CONTENT = ['img', 'attachment'];
+
+    function cutBBCode(source, range, content) {
+        // the source's shown letters, without spaces, each with where it is in the source
+        const letters = [];
+        const where = [];
+        let hiddenUntil = -1;
+        let last = 0;
+        const addText = (from, to) => {
+            for (let i = from; i < to; i++) {
+                if (i < hiddenUntil || /\s/.test(source[i])) continue;
+                letters.push(source[i]);
+                where.push(i);
+            }
+        };
+        TAG.lastIndex = 0;
+        let match;
+        while ((match = TAG.exec(source))) {
+            addText(last, match.index);
+            last = TAG.lastIndex;
+            const name = match[2].toLowerCase();
+            if (!match[1] && HIDDEN_CONTENT.includes(name)) {
+                const close = source.toLowerCase().indexOf(`[/${name}]`, last);
+                if (close !== -1) hiddenUntil = close;
+            }
+        }
+        addText(last, source.length);
+        const sourceText = letters.join('');
+
+        // the selected letters, smileys as their code (their picture's alt), pictures left out
+        const fragment = range.cloneContents();
+        fragment.querySelectorAll('img').forEach((img) => {
+            img.replaceWith(img.classList.contains('smilies') ? img.getAttribute('alt') || '' : '');
+        });
+        const selected = fragment.textContent.replace(/\s+/g, '');
+        if (!selected) return null;
+
+        // where it is: when the words are in the post more than once, the place nearest to where the
+        // selection starts in the post
+        const before = document.createRange();
+        before.setStart(content, 0);
+        before.setEnd(range.startContainer, range.startOffset);
+        const expected = before.toString().replace(/\s+/g, '').length;
+        let at = -1;
+        for (let i = sourceText.indexOf(selected); i !== -1; i = sourceText.indexOf(selected, i + 1)) {
+            if (at === -1 || Math.abs(i - expected) < Math.abs(at - expected)) at = i;
+        }
+        if (at === -1) return null;
+
+        let from = where[at];
+        let to = where[at + selected.length - 1] + 1;
+        // a picture or attachment that ends the selection: up to its closing tag
+        const hidden = source.slice(to).match(/^\s*\[(img|attachment)[^\]]*\][\s\S]*?\[\/\1\]/i);
+        if (hidden && range.cloneContents().querySelector('img:not(.smilies)')) to += hidden[0].length;
+
+        // the tags open where the cut starts, and those still open where it ends
+        const open = [];
+        const track = (text, offset) => {
+            TAG.lastIndex = 0;
+            let tag;
+            while ((tag = TAG.exec(text))) {
+                const name = tag[2].toLowerCase();
+                if (name === '*') continue;
+                if (!tag[1]) {
+                    open.push({ name, tag: tag[0] });
+                } else {
+                    const index = open.map((item) => item.name).lastIndexOf(name);
+                    if (index !== -1) open.splice(index);
+                }
+            }
+        };
+        track(source.slice(0, from));
+        const openAtStart = open.map((item) => item.tag).join('');
+        track(source.slice(from, to));
+        const closing = open.slice().reverse().map((item) => `[/${item.name}]`).join('');
+        return (openAtStart + source.slice(from, to) + closing).trim();
     }
 
     // The forum's own ציטיר buttons of the post (not the extension's "ציטיר לעצטע", which has
