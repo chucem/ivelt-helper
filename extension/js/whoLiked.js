@@ -14,7 +14,18 @@
         chrome.storage.local.get([SETTING_KEY], (items) => {
             if (items[SETTING_KEY] === false) return;
 
-            document.querySelectorAll('.post-buttons .postlove-li').forEach(addArrow);
+            document.querySelectorAll('.post-buttons .postlove-li').forEach(syncArrow);
+
+            // A like or unlike turns the icon into .liked/.like (postlove's own script): the arrow
+            // comes on a post liked from 0, and goes when the last like is taken back
+            new MutationObserver((mutations) => {
+                const changed = new Set();
+                mutations.forEach((mutation) => {
+                    const likeItem = mutation.target.closest && mutation.target.closest('.post-buttons .postlove-li');
+                    if (likeItem) changed.add(likeItem);
+                });
+                changed.forEach(syncArrow);
+            }).observe(document.getElementById('page-body'), { attributes: true, attributeFilter: ['class', 'title'], subtree: true });
 
             // Capturing, since phpBB's dropdown buttons (like the ⋯ menu on a phone) stop their
             // clicks from reaching the page, and the list would stay open over the dropdown
@@ -29,11 +40,22 @@
         });
     }
 
-    function addArrow(likeItem) {
+    // The arrow is there only while somebody liked the post, me included
+    function syncArrow(likeItem) {
         const count = likeItem.querySelector('.postlove-count');
         const likeButton = likeItem.querySelector('.postlove-button');
-        if (!count || !likeButton || !readLikes(count).names.length) return;
+        if (!count || !likeButton) return;
+        const names = withMyLike(readLikes(count).names, likeItem);
+        const arrow = likeItem.querySelector('.ih-likes-arrow');
+        if (names.length && !arrow) addArrow(likeItem, likeButton);
+        else if (!names.length && arrow) {
+            if (openList && openList.parentElement === likeItem) closeList();
+            arrow.remove();
+            likeItem.classList.remove('ih-likes-joined');
+        }
+    }
 
+    function addArrow(likeItem, likeButton) {
         const arrow = document.createElement('button');
         arrow.type = 'button';
         arrow.className = 'button button-icon-only ih-likes-arrow';
@@ -66,7 +88,7 @@
         list.className = 'ih-likes';
         const heading = document.createElement('div');
         heading.className = 'ih-likes-heading';
-        heading.textContent = `${likes.heading} (${names.length})`;
+        heading.textContent = `${likes.heading || 'באדאנקט דורך'} (${names.length})`;
         const links = document.createElement('div');
         links.className = 'ih-likes-names';
         names.forEach((name) => {
