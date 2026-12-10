@@ -35,6 +35,7 @@ const SYNCED_SETTINGS = [
   'doubleClickLike',
   'ShowMultiNotifs',
   'olderNotifsPlus',
+  'bellMarkAllRead',
   'splitQuotedNotifs',
   'splitLikedNotifs',
   'splitMentionedNotifs',

@@ -21,6 +21,7 @@ const preferencesOptions = [
 	'doubleClickLike',
 	'ShowMultiNotifs',
 	'olderNotifsPlus',
+	'bellMarkAllRead',
 	'splitQuotedNotifs',
 	'splitLikedNotifs',
 	'splitMentionedNotifs',
@@ -176,7 +177,7 @@ function postSettingChange(items){
 
 	// only means something with the bells split
 	if(items.hasOwnProperty('ShowMultiNotifs')){
-		['olderNotifsPlus', 'splitQuotedNotifs', 'splitLikedNotifs', 'splitMentionedNotifs', 'splitPmNotifs']
+		['olderNotifsPlus', 'bellMarkAllRead', 'splitQuotedNotifs', 'splitLikedNotifs', 'splitMentionedNotifs', 'splitPmNotifs']
 			.forEach(id => document.getElementById(id).disabled = !items.ShowMultiNotifs);
 	}
 
@@ -454,9 +455,12 @@ function initSettingsFilter(){
 			row.classList.toggle('filtered-out', !match);
 			if(match) shown++;
 		});
-		panel.querySelectorAll('.settings-group, .row-pair').forEach(box => {
+		panel.querySelectorAll('.settings-group, .row-pair, .aaa').forEach(box => {
 			box.classList.toggle('filtered-out', !box.querySelector('.row:not(.filtered-out)'));
 		});
+		// The shortcuts box is wider than the settings column and normally sits below the credits.
+		// With only a few settings left it would ride up over them, so while filtering it fits the column
+		panel.classList.toggle('filtering', words.length > 0);
 		none.classList.toggle('hidden', shown > 0);
 	};
 	input.addEventListener('input', filter);

@@ -107,6 +107,12 @@ hr {
 .filtered-out {
     display: none !important;
 }
+/* while filtering, the shortcuts box (750px wide) fits the settings column instead of
+   spilling over the credits beside it (js/settings.js) */
+.filtering .aaa {
+    width: auto;
+    margin: 30px 0;
+}
 /* "ניי" before a setting the latest version added (js/settings.js) */
 .new-tag {
     display: inline-block;

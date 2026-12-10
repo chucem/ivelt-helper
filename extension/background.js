@@ -24,6 +24,7 @@ const defualtPreferences = {
   titleOpensUnread: true,
   doubleClickLike: false,
   ShowMultiNotifs: true,
+  bellMarkAllRead: true, // with split bells: a "mark read" link in each bell, for all of that kind
   olderNotifsPlus: true, // with split bells: older unread notifications in a grey +N; off, they're counted in the general bell
   // with split bells, which kinds get a bell of their own; one turned off stays in the general bell
   splitQuotedNotifs: true,
