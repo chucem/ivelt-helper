@@ -45,6 +45,13 @@
 .ih-profile-card.ih-profile-tall::before {
     display: none;
 }
+/* the whole card scrolls already: the signature opens in full, not a second scroll inside it */
+.ih-profile-card.ih-profile-tall .ih-profile-signature {
+    max-height: none;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+}
 @keyframes ih-profile-in {
     from { opacity: 0; }
 }
