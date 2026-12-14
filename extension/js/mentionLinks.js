@@ -12,6 +12,8 @@
 // by name (memberlist.php?mode=viewprofile&un=<name>).
 //
 // Going by the number is a setting, off by default, as it loads a page in the background.
+// It also links a mention whose name was deleted from the tag (only the "@" shows), which
+// has nothing to go by name with.
 //
 // Runs as a content script (isolated world).
 
@@ -28,7 +30,7 @@
     // a PM's own page also has posts with these ids, but there they are message numbers
     const ON_PM_PAGE = location.pathname.endsWith('/ucp.php');
 
-    const sources = new Map(); // post number -> promise of (name -> user number)
+    const sources = new Map(); // post number -> promise of (name -> user numbers, in order)
 
     // A mention in a private message is plain BBCode, since the mention tag isn't allowed there
     // (js/pmMentions.js): a profile link around "@name" in bold and in the mention's blue. It's
@@ -37,11 +39,15 @@
 
     function init() {
         document.querySelectorAll('.content a.postlink[href*="mode=viewprofile"]').forEach(restoreMention);
-        const links = [...document.querySelectorAll('em.mention')].map(linkMention).filter(Boolean);
+        const mentions = [...document.querySelectorAll('em.mention')];
+        const links = mentions.map(linkMention).filter(Boolean);
+        const nameless = mentions.filter((mention) => !cleanName(mention.textContent) && !mention.closest('a'));
 
-        if (!links.length || ON_PM_PAGE || !chrome.storage || !chrome.storage.local) return;
+        if (ON_PM_PAGE || !chrome.storage || !chrome.storage.local) return;
         chrome.storage.local.get([SETTING_KEY], (items) => {
-            if (items[SETTING_KEY] === true) links.forEach(watchLink);
+            if (items[SETTING_KEY] !== true) return;
+            links.forEach(watchLink);
+            nameless.forEach((mention) => watchLink(wrapInLink(mention, '')));
         });
     }
 
@@ -57,6 +63,7 @@
         const mention = document.createElement('em');
         mention.className = 'mention';
         mention.textContent = text;
+        mention.dataset.ihFromPm = ''; // not a mention tag in the post's source
         link.className = 'ih-mention-link';
         link.replaceChildren(mention);
     }
@@ -65,8 +72,12 @@
         if (mention.closest('a')) return;
 
         const name = mention.textContent.trim().replace(/^@/, '');
-        if (!name) return;
+        if (!cleanName(name)) return; // nothing to find by name
 
+        return wrapInLink(mention, name);
+    }
+
+    function wrapInLink(mention, name) {
         const link = document.createElement('a');
         link.className = 'ih-mention-link';
         link.href = PROFILE_BY_NAME + encodeURIComponent(name);
@@ -78,15 +89,23 @@
     function watchLink(link) {
         const post = link.closest('.content') && link.closest('.post');
         const id = post && /^pr?(\d+)$/.exec(post.id);
-        if (id) linkById(link, id[1], cleanName(link.textContent));
+        if (!id) return;
+
+        // which of the post's mentions with this text it is, to find the same one in the source
+        const name = cleanName(link.textContent);
+        const same = [...link.closest('.content').querySelectorAll('em.mention:not([data-ih-from-pm])')]
+            .filter((mention) => cleanName(mention.textContent) === name);
+        linkById(link, id[1], name, same.indexOf(link.firstElementChild), same.length);
     }
 
-    function linkById(link, postId, name) {
+    function linkById(link, postId, name, index, count) {
         let resolved = false;
         const resolve = () => getMentions(postId).then((mentions) => {
             resolved = true;
-            const userId = mentions.get(name);
+            const userId = pickUser(mentions.get(name) || [], index, count);
             if (userId) link.href = PROFILE_BY_ID + userId;
+            // with no number and no name there's nowhere to go, so it's plain text again
+            else if (!name && link.parentNode) link.replaceWith(...link.childNodes);
         });
 
         link.addEventListener('mouseenter', resolve);
@@ -98,8 +117,17 @@
         link.addEventListener('click', (event) => {
             if (resolved || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
-            resolve().then(() => location.assign(link.href));
+            resolve().then(() => {
+                if (link.isConnected) location.assign(link.href);
+            });
         });
+    }
+
+    // By order when the source has as many of them as the page. It may not (a deep quote is left
+    // out of the source), then only if they're all the same user, so a link is never a guess
+    function pickUser(userIds, index, count) {
+        if (userIds.length === count) return userIds[index];
+        return userIds.every((userId) => userId === userIds[0]) ? userIds[0] : null;
     }
 
     function getMentions(postId) {
@@ -119,10 +147,9 @@
 
         for (const [, , attrs, inner] of message.value.matchAll(MENTION_TAG)) {
             const id = /\bu\s*=\s*["']?(\d+)/i.exec(attrs);
-            if (!id) continue;
             const name = cleanName(inner);
-            // the same text for two different users: no telling which is which, so neither
-            ids.set(name, ids.has(name) && ids.get(name) !== id[1] ? null : id[1]);
+            if (!ids.has(name)) ids.set(name, []);
+            ids.get(name).push(id ? id[1] : null); // one without a number still keeps its place
         }
         return ids;
     }
