@@ -53,6 +53,7 @@ const SYNCED_SETTINGS = [
   'driveButtonPlace',
   'driveFolderName',
   'printShowLikes',
+  'linkPreviews',
   'whoLiked',
   'profileCards',
   'printLikesStyle',
