@@ -34,6 +34,17 @@
     border-right: 1px solid var(--t-border, #B9C2C9);
     border-bottom: 1px solid var(--t-border, #B9C2C9);
 }
+/* taller than the room on the screen (js/profileCards.js): it scrolls inside, like the signature
+   (at its end the scroll goes on to the page, which closes it); no pointer, the scrolling box would
+   cut it off */
+.ih-profile-card.ih-profile-tall {
+    box-sizing: border-box;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+.ih-profile-card.ih-profile-tall::before {
+    display: none;
+}
 @keyframes ih-profile-in {
     from { opacity: 0; }
 }

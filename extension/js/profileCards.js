@@ -214,12 +214,26 @@
         const signature = card.querySelector('.ih-profile-signature');
         if (signature) markSignature(signature);
 
+        // measured at its full height first
+        card.style.maxHeight = '';
+        card.classList.remove('ih-profile-tall');
         const rect = link.getBoundingClientRect();
         const width = card.offsetWidth;
-        const height = card.offsetHeight;
+        let height = card.offsetHeight;
         const middle = rect.left + rect.width / 2;
         const left = clamp(middle - width / 2, 8, window.innerWidth - width - 8);
-        const below = rect.bottom + 8 + height <= window.innerHeight || rect.top - 8 - height < 0;
+        // below the name if it fits there, else on the side with more room. A card taller than
+        // that room gets that height and scrolls inside: scrolling the page closes the card, so a
+        // card going off the screen (p7107272) could never be seen in full
+        const roomBelow = window.innerHeight - rect.bottom - 16;
+        const roomAbove = rect.top - 16;
+        const below = height <= roomBelow || (height > roomAbove && roomBelow >= roomAbove);
+        const room = Math.max(below ? roomBelow : roomAbove, 120);
+        if (height > room) {
+            card.style.maxHeight = `${room}px`;
+            card.classList.add('ih-profile-tall');
+            height = room;
+        }
 
         card.classList.toggle('ih-profile-above', !below);
         card.style.top = `${window.scrollY + (below ? rect.bottom + 8 : rect.top - 8 - height)}px`;
