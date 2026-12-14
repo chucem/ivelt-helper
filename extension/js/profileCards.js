@@ -114,7 +114,10 @@
 
         const avatar = profile.querySelector('.profile-avatar img');
         const avatarSrc = avatar && (avatar.getAttribute('data-src') || avatar.getAttribute('src'));
-        const username = profile.querySelector('.profile-details dd .username, .profile-details dd .username-coloured');
+        // some profiles have the name in a plain <span>, not .username (e.g. u=19154); without it the
+        // card kept the link's own text, which for a mention can be an old or edited name
+        const username = profile.querySelector('.profile-details dd .username, .profile-details dd .username-coloured')
+            || profile.querySelector('.profile-details > dd:first-of-type > span');
         const rank = profile.querySelector('dl.left-box:not(.details) dd');
         const signature = profile.querySelector('.signature');
         const signatureHeading = signature && signature.closest('.inner') && signature.closest('.inner').querySelector('h3');
