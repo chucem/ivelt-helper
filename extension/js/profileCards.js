@@ -175,6 +175,22 @@
             const tag = node.tagName.toLowerCase();
             if (DROP_TAGS.has(tag)) return;
 
+            // Cloudflare hides e-mail addresses in the page as "[email protected]" and its own script
+            // puts them back, but that script doesn't run on a fetched page: decoded here
+            const hidden = node.getAttribute('data-cfemail');
+            if (hidden) {
+                copy.append(cloudflareEmail(hidden));
+                return;
+            }
+            const mailHash = tag === 'a' && /\/cdn-cgi\/l\/email-protection#([0-9a-f]+)/i.exec(node.getAttribute('href') || '');
+            if (mailHash) {
+                const element = document.createElement('a');
+                element.href = `mailto:${cloudflareEmail(mailHash[1])}`;
+                element.append(safeCopy(node, base));
+                copy.append(element);
+                return;
+            }
+
             const address = tag === 'a' ? safeAddress(node.getAttribute('href'), base)
                 : tag === 'img' ? safeAddress(node.getAttribute('data-src') || node.getAttribute('src'), base) : '';
             if (!KEEP_TAGS.has(tag) || ((tag === 'a' || tag === 'img') && !address)) {
@@ -192,6 +208,20 @@
             copy.append(element);
         });
         return copy;
+    }
+
+    // Cloudflare's encoding: the first byte is a key, each byte after it XOR the key is a letter
+    function cloudflareEmail(hex) {
+        const key = parseInt(hex.slice(0, 2), 16);
+        let text = '';
+        for (let i = 2; i + 1 < hex.length; i += 2) {
+            text += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16) ^ key);
+        }
+        try {
+            return decodeURIComponent(escape(text)); // the letters are UTF-8 bytes
+        } catch (e) {
+            return text;
+        }
     }
 
     function safeAddress(value, base) {
