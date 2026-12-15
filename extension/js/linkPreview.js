@@ -106,7 +106,7 @@
     }
 
     async function show(link, target) {
-        if (target.source) place(link, { title: 'לאדט…' });
+        if (target.source) place(link, { title: 'לאודט…' });
 
         const preview = target.source ? await getPreview(target) : null;
         if (link !== hoveredLink) return;
