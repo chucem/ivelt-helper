@@ -215,7 +215,7 @@
 
         box = document.createElement('div');
         box.className = 'ih-link-preview';
-        ['title', 'author', 'text', 'address'].forEach((part) => {
+        ['kind', 'title', 'author', 'text', 'address'].forEach((part) => {
             if (!preview[part]) return;
             const line = document.createElement('div');
             line.className = 'ih-link-preview-' + part;
