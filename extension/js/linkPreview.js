@@ -23,11 +23,14 @@
     const LINK = '#page-body .content a[href]';
     const FORUM_HOSTS = /(^|\.)(ivelt\.com|xn--4dbhss5b\.com)$/;
     const EXCERPT_LENGTH = 160;
+    const HIDE_DELAY_MS = 300; // time to move the mouse from the link onto the box
+    const MONTHS = ['יאנואר', 'פעברואר', 'מארטש', 'אפריל', 'מאי', 'יוני', 'יולי', 'אויגוסט', 'סעפטעמבער', 'אקטאבער', 'נאוועמבער', 'דעצעמבער'];
 
     const previews = new Map(); // fetched address -> promise of the preview, or null
     let box = null;
     let hoveredLink = null;
     let showTimeout;
+    let hideTimeout;
 
     function init() {
         if (!chrome.storage || !chrome.storage.local) return;
@@ -39,6 +42,11 @@
 
     function listen() {
         document.addEventListener('mouseover', (event) => {
+            // back on the link or onto the box: it stays
+            if (box && (box.contains(event.target) || (hoveredLink && hoveredLink.contains(event.target)))) {
+                clearTimeout(hideTimeout);
+                return;
+            }
             const link = event.target.closest(LINK);
             if (!link || link === hoveredLink) return;
             const target = targetOf(link);
@@ -49,15 +57,25 @@
             showTimeout = setTimeout(() => show(link, target), SHOW_DELAY_MS);
         });
 
+        // off the link or the box, but not from one to the other: closes after a moment, so the
+        // mouse can cross the gap between them
         document.addEventListener('mouseout', (event) => {
-            if (hoveredLink && !hoveredLink.contains(event.relatedTarget)) hide();
+            if (!hoveredLink) return;
+            const to = event.relatedTarget;
+            if (to && (hoveredLink.contains(to) || (box && box.contains(to)))) return;
+            clearTimeout(hideTimeout);
+            hideTimeout = setTimeout(hide, box ? HIDE_DELAY_MS : 0);
         });
-        document.addEventListener('click', hide, true);
+        // a click anywhere but in the box (where its words can be selected)
+        document.addEventListener('click', (event) => {
+            if (!box || !box.contains(event.target)) hide();
+        }, true);
         window.addEventListener('scroll', hide, { passive: true });
     }
 
     function hide() {
         clearTimeout(showTimeout);
+        clearTimeout(hideTimeout);
         hoveredLink = null;
         if (box) box.remove();
     }
