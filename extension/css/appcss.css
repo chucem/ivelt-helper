@@ -207,11 +207,11 @@ html .imcger-quote-button {
     /* Chrome places a right-to-left page wrongly on paper when the scale isn't 100%: the whole
        page moves left, leaving an empty margin on the right and cutting the start of every line
        on the left. Laying out the page itself left-to-right (the text stays right-to-left)
-       puts it in place. */
-    html {
+       puts it in place. Only on the forum's own pages (#page-body), not any page at its address. */
+    html:has(#page-body) {
         direction: ltr !important;
     }
-    body {
+    html:has(#page-body) body {
         direction: rtl;
     }
     #wrap {
