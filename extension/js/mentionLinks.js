@@ -11,9 +11,14 @@
 // number. Until then, and when it can't be read (signed out, no private messages), the link goes
 // by name (memberlist.php?mode=viewprofile&un=<name>).
 //
-// Going by the number is a setting, off by default, as it loads a page in the background.
-// It also links a mention whose name was deleted from the tag (only the "@" shows), which
-// has nothing to go by name with.
+// Going by the number is a setting (on by default; it loads a page in the background, once per
+// post and only when the mouse reaches a mention in it). It also links a mention whose name was
+// deleted from the tag (only the "@" shows), which has nothing to go by name with.
+//
+// A mention inside a quote is plain text ("@name"): the forum's quote drops the mention tag.
+// With the setting on, when the mouse comes over a quote with an "@" in it, the quoted post's
+// source is read the same way, and each "@name" there that matches one of that post's mentions
+// becomes a mention linked by the number (with the profile card), as in the post itself.
 //
 // Runs as a content script (isolated world).
 
@@ -48,6 +53,7 @@
             if (items[SETTING_KEY] !== true) return;
             links.forEach(watchLink);
             nameless.forEach((mention) => watchLink(wrapInLink(mention, '')));
+            document.querySelectorAll('.content blockquote').forEach(watchQuote);
         });
     }
 
@@ -93,7 +99,7 @@
 
         // which of the post's mentions with this text it is, to find the same one in the source
         const name = cleanName(link.textContent);
-        const same = [...link.closest('.content').querySelectorAll('em.mention:not([data-ih-from-pm])')]
+        const same = [...link.closest('.content').querySelectorAll('em.mention:not([data-ih-from-pm]):not([data-ih-from-quote])')]
             .filter((mention) => cleanName(mention.textContent) === name);
         linkById(link, id[1], name, same.indexOf(link.firstElementChild), same.length);
     }
@@ -123,6 +129,70 @@
         });
     }
 
+    // A quote's own text (not its header, not a quote inside it)
+    function quoteTextNodes(quote) {
+        const nodes = [];
+        const walker = document.createTreeWalker(quote, NodeFilter.SHOW_TEXT, {
+            acceptNode: (node) => (node.parentElement.closest('blockquote') === quote
+                && !node.parentElement.closest('cite, a, em.mention, script, style')
+                ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+        });
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        return nodes;
+    }
+
+    function watchQuote(quote) {
+        const cite = [...quote.querySelectorAll('cite')].find((c) => c.closest('blockquote') === quote);
+        const source = cite && cite.querySelector('a[href*="p="]');
+        const postId = source && /[?&]p=(\d+)/.exec(source.getAttribute('href'));
+        if (!postId || !quoteTextNodes(quote).some((node) => node.nodeValue.includes('@'))) return;
+
+        let done = false;
+        const link = () => {
+            if (done) return;
+            done = true;
+            getMentions(postId[1]).then((mentions) => linkQuoteMentions(quote, mentions));
+        };
+        quote.addEventListener('mouseenter', link);
+        quote.addEventListener('touchstart', link, { passive: true });
+    }
+
+    function linkQuoteMentions(quote, mentions) {
+        // longest first, so "@a b" isn't taken as "@a"
+        const names = [...mentions.raw.keys()].filter(Boolean).sort((a, b) => b.length - a.length);
+        if (!names.length) return;
+        const pattern = new RegExp('@(' + names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'g');
+
+        const found = []; // [text node, start, raw name]
+        quoteTextNodes(quote).forEach((node) => {
+            for (const match of node.nodeValue.matchAll(pattern)) found.push([node, match.index, match[1]]);
+        });
+
+        const seen = new Map(); // raw name -> how many so far
+        const counts = new Map();
+        found.forEach(([, , raw]) => counts.set(raw, (counts.get(raw) || 0) + 1));
+        // from the end, so earlier offsets in the same text node stay right
+        const picks = found.map(([node, start, raw]) => {
+            const index = seen.get(raw) || 0;
+            seen.set(raw, index + 1);
+            return [node, start, raw, pickUser(mentions.raw.get(raw), index, counts.get(raw))];
+        });
+        picks.reverse().forEach(([node, start, raw, userId]) => {
+            if (!userId) return;
+            const after = node.splitText(start);
+            after.splitText(raw.length + 1);
+            const mention = document.createElement('em');
+            mention.className = 'mention';
+            mention.textContent = after.nodeValue;
+            mention.dataset.ihFromQuote = '';
+            const link = document.createElement('a');
+            link.className = 'ih-mention-link';
+            link.href = PROFILE_BY_ID + userId;
+            link.appendChild(mention);
+            after.replaceWith(link);
+        });
+    }
+
     // By order when the source has as many of them as the page. It may not (a deep quote is left
     // out of the source), then only if they're all the same user, so a link is never a guess
     function pickUser(userIds, index, count) {
@@ -135,7 +205,7 @@
             sources.set(postId, fetch(PM_QUOTE + postId, { credentials: 'same-origin' })
                 .then((response) => (response.ok ? response.text() : ''))
                 .then(readMentions)
-                .catch(() => new Map()));
+                .catch(() => readMentions('')));
         }
         return sources.get(postId);
     }
@@ -143,6 +213,7 @@
     function readMentions(html) {
         const message = new DOMParser().parseFromString(html, 'text/html').querySelector('#message');
         const ids = new Map();
+        ids.raw = new Map(); // the name as written in the tag, as a quote of the post shows it
         if (!message) return ids;
 
         for (const [, , attrs, inner] of message.value.matchAll(MENTION_TAG)) {
@@ -150,6 +221,9 @@
             const name = cleanName(inner);
             if (!ids.has(name)) ids.set(name, []);
             ids.get(name).push(id ? id[1] : null); // one without a number still keeps its place
+            const raw = inner.trim();
+            if (!ids.raw.has(raw)) ids.raw.set(raw, []);
+            ids.raw.get(raw).push(id ? id[1] : null);
         }
         return ids;
     }

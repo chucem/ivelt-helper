@@ -47,7 +47,7 @@ Extra buttons next to the regular quote button on every post:
 * Button to hide read notifications on the notifications page.
 * **Mark read by kind** on the notifications page: next to "mark all read", a link for each kind with unread notifications (liked, quoted, mentioned, replies, private messages), with how many, marks only that kind read, also the ones on other pages.
 * Confirmation before "mark all as read", so it isn't clicked by accident.
-* A mention (@name) in a post links to that user's profile. With the setting turned on it goes by the user's ID, so it stays right when the mention's text was edited or the user was renamed. Otherwise it goes by name. The by-ID lookup needs you to be signed in, loads a page in the background when the mouse reaches a mention, and is off by default.
+* A mention (@name) in a post links to that user's profile. It goes by the user's ID, so it stays right when the mention's text was edited or the user was renamed, and a mention inside a quote is linked too. This can be turned off, and then it goes by name (no link in a quote). The by-ID lookup needs you to be signed in and loads a page in the background when the mouse reaches a mention or a quote with one.
 
 ### Writing posts
 * Warning before leaving a page with an unsent post.
