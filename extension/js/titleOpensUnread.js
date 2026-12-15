@@ -1,6 +1,7 @@
 // Topic titles open the first unread post
 //
-// In a list of topics (a forum, active topics, search results...), clicking the title
+// In a list of topics (a forum, active topics, search results, and the bookmarks and
+// subscribed topics in the control panel, p7112075), clicking the title
 // of a topic that has unread posts opens it at the first unread post - the same place
 // the forum's own small "new post" icon in front of the title leads to - instead of at
 // the first page. Topics with nothing unread open as usual.
@@ -21,7 +22,7 @@
         chrome.storage.local.get([SETTING_KEY], (items) => {
             if (items[SETTING_KEY] === false) return;
 
-            document.querySelectorAll('.topiclist.topics a.topictitle').forEach((title) => {
+            document.querySelectorAll('.topiclist.topics a.topictitle, .topiclist.cplist a.topictitle').forEach((title) => {
                 const unreadLink = title.closest('.row').querySelector('a.unread');
                 if (unreadLink) title.href = unreadLink.href;
             });
