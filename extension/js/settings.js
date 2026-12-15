@@ -502,8 +502,9 @@ function markNewSettings(){
 		.sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))[0];
 	const release = latest && whatsNewReleases[latest];
 	if(!release) return;
+	// only settings that are new in it (isNew), not a fix to an old one that also links to it
 	[...(release.features || []), ...(release.fixes || [])].forEach(item => {
-		const field = item && item.setting && document.getElementById(item.setting);
+		const field = item && item.isNew && item.setting && document.getElementById(item.setting);
 		const label = field && (field.closest('.row').querySelector(`label[for="${item.setting}"]`) || field.closest('.row').querySelector('label'));
 		if(!label || label.querySelector('.new-tag')) return;
 		const tag = document.createElement('span');
