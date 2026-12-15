@@ -16,8 +16,11 @@
     font-size: 12px;
     line-height: 1.45;
     overflow-wrap: anywhere;
-    /* the mouse goes through it, so it never covers a link from a click */
-    pointer-events: none;
+}
+.ih-link-preview-kind {
+    margin-bottom: 2px;
+    font-size: 11px;
+    opacity: 0.7;
 }
 .ih-link-preview-title {
     font-weight: bold;
