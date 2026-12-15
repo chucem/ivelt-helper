@@ -87,6 +87,7 @@
                 const topic = url.searchParams.get('t');
                 if (/^\d+$/.test(topic || '')) return { address, source: REPLY + topic, read: readTopic };
             }
+            return null; // another page of the forum: its address says nothing more than the link
         }
 
         // the address is all there is to show, so not when the link's words are the address
