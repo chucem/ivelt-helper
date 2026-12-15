@@ -42,6 +42,7 @@ const preferencesOptions = [
 	'copyTopicLink',
 	'whoLiked',
 	'profileCards',
+	'mentionLinksById',
 	'printShowLikes',
 	'printLikesStyle',
 	'editorUndo',

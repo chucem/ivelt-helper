@@ -47,6 +47,7 @@ const defualtPreferences = {
   copyTopicLink: 'heading', // in a topic, a click on its title copies: 'heading' a "קעפל: ..." link, 'link' only the address, 'off' nothing (it opens)
   whoLiked: true,
   profileCards: true,
+  mentionLinksById: false,
   printShowLikes: false,
   printLikesStyle: 'names',
   editorUndo: true,
