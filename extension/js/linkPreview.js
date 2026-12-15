@@ -128,9 +128,26 @@
         return subject ? subject.value.replace(/^\s*Re:\s*/i, '').trim() : '';
     }
 
+    // the forum's name, the last part of the breadcrumbs
+    function forumOf(page) {
+        const crumbs = page.querySelectorAll('#nav-breadcrumbs .crumb');
+        return crumbs.length > 1 ? crumbs[crumbs.length - 1].textContent.trim() : '';
+    }
+
+    // The reply page's topic review has the newest posts first: the last reply's writer and day
     function readTopic(page) {
         const title = titleOf(page);
-        return title ? { title } : null;
+        if (!title) return null;
+
+        const last = page.querySelector('#topicreview .post .author');
+        const writer = last && last.querySelector('.username, .username-coloured');
+        const day = last && (last.textContent.split('»')[1] || '').replace(/\s+\d{1,2}:\d{2}(:\d{2})?\s*(am|pm)?\s*$/i, '').trim()
+            .replace(/^\S+\s+(?=\S+\s+\d)/, ''); // without the weekday, like a post's day
+        return {
+            kind: ['אשכול פריוויאו', forumOf(page)].filter(Boolean).join(' · '),
+            title,
+            author: writer ? 'לעצטע תגובה: ' + [writer.textContent.trim(), day].filter(Boolean).join(' · ') : ''
+        };
     }
 
     function readPost(page, post) {
@@ -142,11 +159,19 @@
         if (!quote) return null;
 
         const body = message.value.slice(quote.index + quote[0].length);
+        const time = /\btime=(\d+)/.exec(quote[0]);
         return {
+            kind: 'תגובה פריוויאו',
             title: titleOf(page),
-            author: quote[1] || quote[2],
+            author: [quote[1] || quote[2], time && dayOf(time[1])].filter(Boolean).join(' · '),
             text: excerpt(body.slice(0, body.lastIndexOf('[/quote]')))
         };
+    }
+
+    // a day the way the forum writes it, e.g. דעצעמבער 14, 2026
+    function dayOf(seconds) {
+        const date = new Date(seconds * 1000);
+        return `${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
     }
 
     // The post's own first words, as plain text
