@@ -43,6 +43,7 @@ const defualtPreferences = {
   openAttachmentsTab: true,
   copyPostLink: true,
   copyTopicLink: 'heading', // in a topic, a click on its title copies: 'heading' a "קעפל: ..." link, 'link' only the address, 'off' nothing (it opens)
+  linkPreviews: false,
   whoLiked: true,
   profileCards: true,
   mentionLinksById: false,
