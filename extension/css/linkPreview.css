@@ -17,6 +17,22 @@
     line-height: 1.45;
     overflow-wrap: anywhere;
 }
+.ih-link-preview-site {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: bold;
+    font-size: 13px;
+}
+.ih-link-preview-site img {
+    flex: none;
+    width: 16px;
+    height: 16px;
+}
+.ih-link-preview-site + .ih-link-preview-address {
+    margin-top: 2px;
+    opacity: 0.8;
+}
 .ih-link-preview-kind {
     margin-bottom: 2px;
     font-size: 11px;
