@@ -57,6 +57,7 @@ const SYNCED_SETTINGS = [
   'whoLiked',
   'profileCards',
   'mentionLinksById',
+  'mentionSearchSpaces',
   'printLikesStyle',
   'quoteSourceLink',
   'editorUndo',

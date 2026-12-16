@@ -138,6 +138,15 @@
         "*://*.ivelt.com/forum/viewtopic.php*",
         "*://*.ivelt.com/forum/ucp.php*"
       ],
+      "js": ["js/settingsReady.js", "js/mentionSpaces.js"],
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://*.ivelt.com/forum/posting.php*",
+        "*://*.ivelt.com/forum/viewtopic.php*",
+        "*://*.ivelt.com/forum/ucp.php*"
+      ],
       "js": ["js/settingsReady.js", "js/editorUndo.js"],
       "world": "MAIN"
     },
