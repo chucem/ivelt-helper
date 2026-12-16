@@ -175,6 +175,7 @@
         wrapSearch(list);
         const typed = typedAfterAt(e.target);
         list.allowSpaces = typed !== null && canBeName(typed);
+        if (e.type === 'keyup' && list.allowSpaces && /\s$/.test(typed)) afterSpace(list);
 
         if (e.type !== 'keydown' || !list.isActive || typed === null) return;
         if (!/\s/.test(typed)) return;
