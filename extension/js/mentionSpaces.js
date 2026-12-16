@@ -52,6 +52,68 @@
         return /[A-Za-z0-9._+-]@[^@]*$/.test(before);
     }
 
+    // The exact name, when the list is full without it. The forum lists 15 names that have the
+    // typed text anywhere in them, so a short name like "ייבי" can be left out by longer ones
+    // that contain it (לייביש, אייביג...), and there's nothing more to type. Then the member
+    // list is asked once for exactly that name, only after a space ("@ייבי "), which says the
+    // name is whole, and once typing stops for a moment
+    const FULL_LIST = 15; // the most the add-on's search gives
+    const EXACT_WAIT = 700;
+    const exact = new Map(); // name -> its item, or null when there's nobody by that name
+    let exactTimer = 0;
+
+    function sameName(a, b) {
+        return a.trim().toLowerCase() === b.trim().toLowerCase();
+    }
+
+    // the list draws a name as HTML, so the name stays escaped as the page has it
+    function nameOf(item) {
+        const div = document.createElement('div');
+        div.innerHTML = item.value;
+        return div.textContent;
+    }
+
+    async function findExact(name) {
+        if (exact.has(name)) return exact.get(name);
+        let item = null;
+        try {
+            const address = new URL('memberlist.php', location.href);
+            address.searchParams.set('username', name);
+            const response = await fetch(address);
+            if (response.ok) {
+                const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+                const link = Array.from(page.querySelectorAll('#memberlist tbody a[href*="mode=viewprofile"]'))
+                    .find((a) => !a.firstElementChild && sameName(a.textContent, name));
+                const id = link && new URL(link.getAttribute('href'), address).searchParams.get('u');
+                if (id) item = { key: link.innerHTML, value: link.innerHTML, user_id: id, type: 'user' };
+            }
+        } catch (e) {
+            console.warn('iVelt Helper: member search failed', e);
+        }
+        exact.set(name, item);
+        return item;
+    }
+
+    // Puts the exact name first when it's missing from a full list. Goes by the text as it is
+    // now: the answer can be for the same name without the space typed after it
+    function withExact(list, items, show) {
+        clearTimeout(exactTimer);
+        const text = list.current.mentionText;
+        const name = text.trim();
+        if (name.length < 2 || !Array.isArray(items) || items.length < FULL_LIST
+            || items.some((item) => sameName(nameOf(item), name))) return items;
+        if (exact.has(name)) return exact.get(name) ? [exact.get(name), ...items] : items;
+        if (!/\s$/.test(text)) return items;
+        exactTimer = setTimeout(async () => {
+            const item = await findExact(name);
+            if (item && list.isActive && list.current.mentionText === text) show([item, ...items]);
+        }, EXACT_WAIT);
+        return items;
+    }
+
+    // The last answer, for the text without a space at its end: the forum ignores that space,
+    // so typing one doesn't need a new search
+    let lastAnswer = null;
     let wrapped = false;
 
     // The add-on's list asks this function for its names
