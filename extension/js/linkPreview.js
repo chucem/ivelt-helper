@@ -21,7 +21,7 @@
     const SHOW_DELAY_MS = 600;
     const PM_QUOTE = '/forum/ucp.php?i=pm&mode=compose&action=quotepost&p=';
     const REPLY = '/forum/posting.php?mode=reply&t=';
-    const LINK = '#page-body .content a[href]';
+    const LINK = '#page-body .content a[href], #page-body .signature a[href]'; // a post's text or its writer's signature
     const FORUM_HOSTS = /(^|\.)(ivelt\.com|xn--4dbhss5b\.com)$/;
     const EXCERPT_LENGTH = 160;
     const LOGO = 'https://www.google.com/s2/favicons?sz=32&domain=';
