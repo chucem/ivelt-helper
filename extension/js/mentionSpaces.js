@@ -120,16 +120,38 @@
     function wrapSearch(list) {
         if (wrapped || !list.collection || typeof list.collection[0].values !== 'function') return;
         wrapped = true;
+        // The add-on matches the names against the typed text again, a space at the end
+        // included, so after "@ייבי " no name without a space was left
+        const filter = list.search.filter;
+        list.search.filter = function (query, items, options) {
+            return filter.call(this, query.replace(/\s+$/, ''), items, options);
+        };
         const search = list.collection[0].values;
         list.collection[0].values = (query, show) => {
+            clearTimeout(exactTimer);
             if (isEmail(list.current.element)) return list.hideMenu();
             if (foundNobody(query)) return show([]);
-            search(query, (items) => {
+            const key = query.trimEnd();
+            const answer = (items) => {
+                lastAnswer = { key, items };
                 // answers can come back out of order: one for text typed past would replace
                 // the list with older names
-                if (list.current.mentionText === query) show(items);
-            });
+                if (list.current.mentionText.trimEnd() === key) show(withExact(list, items, show));
+            };
+            if (lastAnswer && lastAnswer.key === key) return answer(lastAnswer.items);
+            search(query, answer);
         };
+    }
+
+    // The add-on doesn't search again when a space is typed, so the list (and the exact name) is
+    // asked for again here, after the add-on has taken the key
+    function afterSpace(list) {
+        setTimeout(() => {
+            if (list.isActive && /\s$/.test(list.current.mentionText || '')
+                && list.current.mentionText !== list.currentMentionTextSnapshot) {
+                list.showMenuFor(list.current.element, false);
+            }
+        });
     }
 
     function isMessageBox(element) {
