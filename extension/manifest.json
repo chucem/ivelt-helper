@@ -87,6 +87,13 @@
         "*://*.ivelt.com/forum/",
         "*://*.ivelt.com/forum/?*"
       ],
+      "css": ["css/linkPreview.css"],
+      "js": ["js/linkPreview.js"]
+    },
+    {
+      "matches": [
+        "*://*.ivelt.com/*"
+      ],
       "css": ["css/editorUndo.css"]
     },
     {

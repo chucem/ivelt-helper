@@ -40,6 +40,7 @@ const preferencesOptions = [
 	'openAttachmentsTab',
 	'copyPostLink',
 	'copyTopicLink',
+	'linkPreviews',
 	'whoLiked',
 	'profileCards',
 	'mentionLinksById',
