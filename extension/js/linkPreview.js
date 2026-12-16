@@ -56,6 +56,12 @@
 
             hide();
             hoveredLink = link;
+            // the forum's "opens in a new tab" title would show its own tooltip over the box, so
+            // the box shows it instead (place())
+            if (link.title) {
+                link.dataset.ihTitle = link.title;
+                link.removeAttribute('title');
+            }
             showTimeout = setTimeout(() => show(link, target), SHOW_DELAY_MS);
         });
 
@@ -78,14 +84,20 @@
     function hide() {
         clearTimeout(showTimeout);
         clearTimeout(hideTimeout);
+        if (hoveredLink && hoveredLink.dataset.ihTitle) {
+            hoveredLink.title = hoveredLink.dataset.ihTitle;
+            delete hoveredLink.dataset.ihTitle;
+        }
         hoveredLink = null;
         if (box) box.remove();
     }
 
     // What a link's preview is made of, or nothing for a link that gets none
     function targetOf(link) {
-        // a picture, a quote's "go to the post" arrow, or a mention
-        if (link.querySelector('img, em.mention') || link.closest('cite')) return null;
+        // only a picture (with words beside it, the words count), a quote's "go to the post" arrow,
+        // or a mention
+        if (link.querySelector('img') && !link.textContent.trim()) return null;
+        if (link.querySelector('em.mention') || link.closest('cite')) return null;
 
         let url;
         try {
@@ -221,7 +233,8 @@
 
         box = document.createElement('div');
         box.className = 'ih-link-preview';
-        ['site', 'kind', 'title', 'author', 'text', 'address'].forEach((part) => {
+        preview = Object.assign({ note: link.dataset.ihTitle }, preview);
+        ['site', 'kind', 'title', 'author', 'text', 'address', 'note'].forEach((part) => {
             if (!preview[part]) return;
             const line = document.createElement('div');
             line.className = 'ih-link-preview-' + part;

@@ -33,6 +33,11 @@
     margin-top: 2px;
     opacity: 0.8;
 }
+.ih-link-preview-note {
+    margin-top: 4px;
+    font-size: 11px;
+    opacity: 0.7;
+}
 .ih-link-preview-kind {
     margin-bottom: 2px;
     font-size: 11px;
