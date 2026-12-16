@@ -8,6 +8,9 @@
 // long), so writing on after an "@" doesn't keep searching. Nothing is searched once a search
 // found nobody and more is typed after it, or for the "@" of an email address.
 //
+// A short name can be crowded out of the 15 by longer names that contain it; then the exact
+// name is looked up once, after a space ("@ייבי "), and put first (withExact).
+//
 // Runs in the page (a MAIN world content script) to reach the add-on's list (window.tribute).
 
 (function () {
