@@ -34,6 +34,24 @@
     border-right: 1px solid var(--t-border, #B9C2C9);
     border-bottom: 1px solid var(--t-border, #B9C2C9);
 }
+/* taller than the room on the screen (js/profileCards.js): it scrolls inside, like the signature
+   (at its end the scroll goes on to the page, which closes it); no pointer, the scrolling box would
+   cut it off */
+.ih-profile-card.ih-profile-tall {
+    box-sizing: border-box;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+.ih-profile-card.ih-profile-tall::before {
+    display: none;
+}
+/* the whole card scrolls already: the signature opens in full, not a second scroll inside it */
+.ih-profile-card.ih-profile-tall .ih-profile-signature {
+    max-height: none;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+}
 @keyframes ih-profile-in {
     from { opacity: 0; }
 }

@@ -226,7 +226,9 @@ function addMarkReadByKind(pagination, markAll, warn) {
       link.className = 'ih-mark-kind ih-nowrap';
       const count = unreadByKind.get(kind).size;
       link.textContent = `${kind} (${count}${stillLooking ? '…' : ''})`;
-      link.title = `פארצייכן די ${count} אומגעליינטע "${kind}" נאטיפיקאציעס אלס געליינט`;
+      link.title = count === 1
+        ? `פארצייכן די אומגעליינטע "${kind}" נאטיפיקאציע אלס געליינט`
+        : `פארצייכן די ${count} אומגעליינטע "${kind}" נאטיפיקאציעס אלס געליינט`;
       link.addEventListener('click', event => {
         event.preventDefault();
         markKindRead(kind);
@@ -237,7 +239,10 @@ function addMarkReadByKind(pagination, markAll, warn) {
 
   const markKindRead = (kind) => {
     const ids = [...unreadByKind.get(kind)];
-    if (warn && !confirm(`פארצייכן די ${ids.length} אומגעליינטע "${kind}" נאטיפיקאציעס אלס געליינט?`)) return;
+    const question = ids.length === 1
+      ? `פארצייכן די אומגעליינטע "${kind}" נאטיפיקאציע אלס געליינט?`
+      : `פארצייכן די ${ids.length} אומגעליינטע "${kind}" נאטיפיקאציעס אלס געליינט?`;
+    if (warn && !confirm(question)) return;
     form.querySelectorAll('input[name="mark[]"]').forEach(box => { box.checked = false; });
     ids.forEach(id => {
       const box = form.querySelector(`input[name="mark[]"][value="${id}"]`);

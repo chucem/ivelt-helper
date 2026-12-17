@@ -114,7 +114,10 @@
 
         const avatar = profile.querySelector('.profile-avatar img');
         const avatarSrc = avatar && (avatar.getAttribute('data-src') || avatar.getAttribute('src'));
-        const username = profile.querySelector('.profile-details dd .username, .profile-details dd .username-coloured');
+        // some profiles have the name in a plain <span>, not .username (e.g. u=19154); without it the
+        // card kept the link's own text, which for a mention can be an old or edited name
+        const username = profile.querySelector('.profile-details dd .username, .profile-details dd .username-coloured')
+            || profile.querySelector('.profile-details > dd:first-of-type > span');
         const rank = profile.querySelector('dl.left-box:not(.details) dd');
         const signature = profile.querySelector('.signature');
         const signatureHeading = signature && signature.closest('.inner') && signature.closest('.inner').querySelector('h3');
@@ -175,6 +178,22 @@
             const tag = node.tagName.toLowerCase();
             if (DROP_TAGS.has(tag)) return;
 
+            // Cloudflare hides e-mail addresses in the page as "[email protected]" and its own script
+            // puts them back, but that script doesn't run on a fetched page: decoded here
+            const hidden = node.getAttribute('data-cfemail');
+            if (hidden) {
+                copy.append(cloudflareEmail(hidden));
+                return;
+            }
+            const mailHash = tag === 'a' && /\/cdn-cgi\/l\/email-protection#([0-9a-f]+)/i.exec(node.getAttribute('href') || '');
+            if (mailHash) {
+                const element = document.createElement('a');
+                element.href = `mailto:${cloudflareEmail(mailHash[1])}`;
+                element.append(safeCopy(node, base));
+                copy.append(element);
+                return;
+            }
+
             const address = tag === 'a' ? safeAddress(node.getAttribute('href'), base)
                 : tag === 'img' ? safeAddress(node.getAttribute('data-src') || node.getAttribute('src'), base) : '';
             if (!KEEP_TAGS.has(tag) || ((tag === 'a' || tag === 'img') && !address)) {
@@ -192,6 +211,20 @@
             copy.append(element);
         });
         return copy;
+    }
+
+    // Cloudflare's encoding: the first byte is a key, each byte after it XOR the key is a letter
+    function cloudflareEmail(hex) {
+        const key = parseInt(hex.slice(0, 2), 16);
+        let text = '';
+        for (let i = 2; i + 1 < hex.length; i += 2) {
+            text += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16) ^ key);
+        }
+        try {
+            return decodeURIComponent(escape(text)); // the letters are UTF-8 bytes
+        } catch (e) {
+            return text;
+        }
     }
 
     function safeAddress(value, base) {
@@ -214,12 +247,26 @@
         const signature = card.querySelector('.ih-profile-signature');
         if (signature) markSignature(signature);
 
+        // measured at its full height first
+        card.style.maxHeight = '';
+        card.classList.remove('ih-profile-tall');
         const rect = link.getBoundingClientRect();
         const width = card.offsetWidth;
-        const height = card.offsetHeight;
+        let height = card.offsetHeight;
         const middle = rect.left + rect.width / 2;
         const left = clamp(middle - width / 2, 8, window.innerWidth - width - 8);
-        const below = rect.bottom + 8 + height <= window.innerHeight || rect.top - 8 - height < 0;
+        // below the name if it fits there, else on the side with more room. A card taller than
+        // that room gets that height and scrolls inside: scrolling the page closes the card, so a
+        // card going off the screen (p7107272) could never be seen in full
+        const roomBelow = window.innerHeight - rect.bottom - 16;
+        const roomAbove = rect.top - 16;
+        const below = height <= roomBelow || (height > roomAbove && roomBelow >= roomAbove);
+        const room = Math.max(below ? roomBelow : roomAbove, 120);
+        if (height > room) {
+            card.style.maxHeight = `${room}px`;
+            card.classList.add('ih-profile-tall');
+            height = room;
+        }
 
         card.classList.toggle('ih-profile-above', !below);
         card.style.top = `${window.scrollY + (below ? rect.bottom + 8 : rect.top - 8 - height)}px`;

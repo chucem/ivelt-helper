@@ -2,11 +2,12 @@
 //
 // Resting the mouse on a link in a post shows a small box with where it goes: for a post on the
 // forum its topic's title, who wrote it and its first words, for a topic its title, and for
-// anything else the address.
+// another site its name and logo, with the address when the link's words are something else.
 //
 // The topic's page is never loaded, as that would mark it read and count a view. A post is read
 // from the page for quoting it in a private message, and a topic's title from its reply page
-// (nothing is sent from either). Other sites aren't loaded at all, the address is all they show.
+// (nothing is sent from either). Other sites aren't loaded at all: the logo comes from Google's
+// public logo service, and when it can't be reached (e.g. a filter) the box shows without it.
 //
 // A setting, off by default. Profile links are left to the profile cards (js/profileCards.js).
 //
@@ -20,9 +21,10 @@
     const SHOW_DELAY_MS = 600;
     const PM_QUOTE = '/forum/ucp.php?i=pm&mode=compose&action=quotepost&p=';
     const REPLY = '/forum/posting.php?mode=reply&t=';
-    const LINK = '#page-body .content a[href]';
+    const LINK = '#page-body .content a[href], #page-body .signature a[href]'; // a post's text or its writer's signature
     const FORUM_HOSTS = /(^|\.)(ivelt\.com|xn--4dbhss5b\.com)$/;
     const EXCERPT_LENGTH = 160;
+    const LOGO = 'https://www.google.com/s2/favicons?sz=32&domain=';
     const HIDE_DELAY_MS = 300; // time to move the mouse from the link onto the box
     const MONTHS = ['יאנואר', 'פעברואר', 'מארטש', 'אפריל', 'מאי', 'יוני', 'יולי', 'אויגוסט', 'סעפטעמבער', 'אקטאבער', 'נאוועמבער', 'דעצעמבער'];
 
@@ -54,6 +56,12 @@
 
             hide();
             hoveredLink = link;
+            // the forum's "opens in a new tab" title would show its own tooltip over the box, so
+            // the box shows it instead (place())
+            if (link.title) {
+                link.dataset.ihTitle = link.title;
+                link.removeAttribute('title');
+            }
             showTimeout = setTimeout(() => show(link, target), SHOW_DELAY_MS);
         });
 
@@ -76,14 +84,20 @@
     function hide() {
         clearTimeout(showTimeout);
         clearTimeout(hideTimeout);
+        if (hoveredLink && hoveredLink.dataset.ihTitle) {
+            hoveredLink.title = hoveredLink.dataset.ihTitle;
+            delete hoveredLink.dataset.ihTitle;
+        }
         hoveredLink = null;
         if (box) box.remove();
     }
 
     // What a link's preview is made of, or nothing for a link that gets none
     function targetOf(link) {
-        // a picture, a quote's "go to the post" arrow, or a mention
-        if (link.querySelector('img, em.mention') || link.closest('cite')) return null;
+        // only a picture (with words beside it, the words count), a quote's "go to the post" arrow,
+        // or a mention
+        if (link.querySelector('img') && !link.textContent.trim()) return null;
+        if (link.querySelector('em.mention') || link.closest('cite')) return null;
 
         let url;
         try {
@@ -108,9 +122,13 @@
             return null; // another page of the forum: its address says nothing more than the link
         }
 
-        // the address is all there is to show, so not when the link's words are the address
+        // the site's name and logo, and the address when the link's words don't already show it
         const words = link.textContent.trim();
-        return /^(https?:\/\/|www\.)/i.test(words) ? null : { address };
+        return {
+            site: url.hostname.replace(/^www\./, ''),
+            logo: LOGO + encodeURIComponent(url.hostname),
+            address: /^(https?:\/\/|www\.)/i.test(words) ? '' : address
+        };
     }
 
     function readableAddress(url) {
@@ -128,7 +146,7 @@
 
         const preview = target.source ? await getPreview(target) : null;
         if (link !== hoveredLink) return;
-        place(link, preview || { address: target.address });
+        place(link, preview || target);
     }
 
     function getPreview(target) {
@@ -215,11 +233,19 @@
 
         box = document.createElement('div');
         box.className = 'ih-link-preview';
-        ['kind', 'title', 'author', 'text', 'address'].forEach((part) => {
+        preview = Object.assign({ note: link.dataset.ihTitle }, preview);
+        ['site', 'kind', 'title', 'author', 'text', 'address', 'note'].forEach((part) => {
             if (!preview[part]) return;
             const line = document.createElement('div');
             line.className = 'ih-link-preview-' + part;
             line.textContent = preview[part];
+            if (part === 'site' && preview.logo) {
+                const logo = document.createElement('img');
+                logo.alt = '';
+                logo.addEventListener('error', () => logo.remove()); // e.g. blocked by a filter
+                logo.src = preview.logo;
+                line.prepend(logo);
+            }
             box.append(line);
         });
         document.body.append(box);

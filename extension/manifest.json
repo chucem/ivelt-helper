@@ -2,7 +2,8 @@
   "manifest_version": 3,
   "name": "iVelt Helper v2",
   "description": "Adds accessibility and usability improvements to אייוועלט.",
-  "version": "2.9.0",
+  "version": "2.10.0",
+  "version_name": "2.10.0-beta.7",
   "minimum_chrome_version": "111",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAug3mNmj+LQBR8dRF7SMCNnoVu9VSartpHPTQGeUoxzLSSHNz00sxc41m/EiEtn8y6KJ6za9nIFpzwpOJkHp1CLAagM6igLn/xQZoimhYlb62ltClSm9ks0zmNToo6/Yl0oKW5jf2mkp/cDaeKeBYwZWuBPKSB8kktqvZwwcFDH1Z9b1sCLRaTPp43rpHqa34i/kvQpj+aJFtpALvYduoZOg8Y82r0O9Z2imiOPTEnYlKH7in1LijCTp9sK0ySh0guipBBZzHZET14MdgHZVMBPCy4osnUtDYwlgw1xBelcDSvPxogm0eH3UCylZsK7pKV/Q24mhvLr57P506uUGNzwIDAQAB",
   "icons": {
@@ -19,14 +20,18 @@
   "content_scripts": [
     {
       "matches": [
-        "*://*.ivelt.com/*"
+        "*://*.ivelt.com/forum/*.php*",
+        "*://*.ivelt.com/forum/",
+        "*://*.ivelt.com/forum/?*"
       ],
       "css": ["css/spoilers.css"],
       "js": ["js/spoilers.js"]
     },
     {
       "matches": [
-        "*://*.ivelt.com/*"
+        "*://*.ivelt.com/forum/*.php*",
+        "*://*.ivelt.com/forum/",
+        "*://*.ivelt.com/forum/?*"
       ],
       "css": ["css/themes.css"],
       "js": ["js/themes.data.js", "js/theme.js"],
@@ -34,41 +39,53 @@
     },
     {
       "matches": [
-        "*://*.ivelt.com/*"
+        "*://*.ivelt.com/forum/*.php*",
+        "*://*.ivelt.com/forum/",
+        "*://*.ivelt.com/forum/?*"
       ],
       "js": ["js/titleOpensUnread.js"]
     },
     {
       "matches": [
-        "*://*.ivelt.com/*"
+        "*://*.ivelt.com/forum/*.php*",
+        "*://*.ivelt.com/forum/",
+        "*://*.ivelt.com/forum/?*"
       ],
       "css": ["css/whatsNew.css"],
       "js": ["js/whatsNew.data.js", "js/whatsNew.js"]
     },
     {
       "matches": [
-        "*://*.ivelt.com/*"
+        "*://*.ivelt.com/forum/*.php*",
+        "*://*.ivelt.com/forum/",
+        "*://*.ivelt.com/forum/?*"
       ],
       "css": ["css/drafts.css"],
       "js": ["js/drafts.js"]
     },
     {
       "matches": [
-        "*://*.ivelt.com/*"
+        "*://*.ivelt.com/forum/*.php*",
+        "*://*.ivelt.com/forum/",
+        "*://*.ivelt.com/forum/?*"
       ],
       "css": ["css/whoLiked.css"],
       "js": ["js/whoLiked.js"]
     },
     {
       "matches": [
-        "*://*.ivelt.com/*"
+        "*://*.ivelt.com/forum/*.php*",
+        "*://*.ivelt.com/forum/",
+        "*://*.ivelt.com/forum/?*"
       ],
       "css": ["css/profileCards.css"],
       "js": ["js/profileCards.js"]
     },
     {
       "matches": [
-        "*://*.ivelt.com/*"
+        "*://*.ivelt.com/forum/*.php*",
+        "*://*.ivelt.com/forum/",
+        "*://*.ivelt.com/forum/?*"
       ],
       "css": ["css/linkPreview.css"],
       "js": ["js/linkPreview.js"]
@@ -81,7 +98,9 @@
     },
     {
       "matches": [
-        "*://*.ivelt.com/*"
+        "*://*.ivelt.com/forum/*.php*",
+        "*://*.ivelt.com/forum/",
+        "*://*.ivelt.com/forum/?*"
       ],
 	  "css":["css/appcss.css"],
       "js": [
@@ -93,7 +112,9 @@
     },
     {
       "matches": [
-        "*://*.ivelt.com/*"
+        "*://*.ivelt.com/forum/*.php*",
+        "*://*.ivelt.com/forum/",
+        "*://*.ivelt.com/forum/?*"
       ],
       "js": [
         "js/settingsReady.js",
@@ -104,7 +125,9 @@
     },
     {
       "matches": [
-        "*://*.ivelt.com/*"
+        "*://*.ivelt.com/forum/*.php*",
+        "*://*.ivelt.com/forum/",
+        "*://*.ivelt.com/forum/?*"
       ],
       "js": [
         "js/keyboardShortcuts.js",
@@ -114,7 +137,9 @@
     },
     {
       "matches": [
-        "*://*.ivelt.com/*"
+        "*://*.ivelt.com/forum/*.php*",
+        "*://*.ivelt.com/forum/",
+        "*://*.ivelt.com/forum/?*"
       ],
       "css": ["css/stickyHeader.css"],
       "js": ["js/stickyHeader.js"]
@@ -161,7 +186,9 @@
     },
     {
       "matches": [
-        "*://*.ivelt.com/*"
+        "*://*.ivelt.com/forum/*.php*",
+        "*://*.ivelt.com/forum/",
+        "*://*.ivelt.com/forum/?*"
       ],
       "css": ["css/doubleClickLike.css"],
       "js": ["js/doubleClickLike.js"]
@@ -195,14 +222,18 @@
     },
     {
       "matches": [
-        "*://*.ivelt.com/*"
+        "*://*.ivelt.com/forum/*.php*",
+        "*://*.ivelt.com/forum/",
+        "*://*.ivelt.com/forum/?*"
       ],
       "css": ["css/quoteSelection.css"],
       "js": ["js/quoteSelection.js"]
     },
     {
       "matches": [
-        "*://*.ivelt.com/*"
+        "*://*.ivelt.com/forum/*.php*",
+        "*://*.ivelt.com/forum/",
+        "*://*.ivelt.com/forum/?*"
       ],
       "js": ["js/accounts.js"]
     }

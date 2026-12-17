@@ -448,3 +448,18 @@
         direction: rtl;
     }
 }
+
+/* Inside the forum's own error box ("שטרויכלונג ..."): that box already says what's wrong,
+   so only the button, centered under its text */
+#ivd-offer.ivd-in-alert {
+    justify-content: center;
+    margin: 10px 0 0;
+    padding: 0;
+    background: none;
+    border: none;
+    color: inherit;
+}
+#ivd-offer.ivd-in-alert .ivd-offer-text,
+#ivd-offer.ivd-in-alert .ivd-offer-close {
+    display: none;
+}
