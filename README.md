@@ -27,7 +27,7 @@ Most features can be turned on or off on the extension's settings page (right-cl
 ### Post buttons
 Extra buttons next to the regular quote button on every post:
 * **Quote last only** – for posts with nested quotes, quote just the last reply.
-* **Quote a selection** – select some words in a post and that post's ציטיר button turns into "ציטיר אנגעצייכנט" (with another icon); clicking it adds just those words as a quote, where your cursor is in the reply. Optionally it then jumps down to the reply box, ready to type after the quote. On a phone (or zoomed in) it works from the post's ⋯ menu too.
+* **Quote a selection** – select some words in a post and that post's ציטיר button turns into "ציטיר אנגעצייכנט" (with another icon); clicking it adds just those words as a quote, where your cursor is in the reply. Optionally it then jumps down to the reply box, ready to type after the quote. On a phone (or zoomed in) it works from the post's ⋯ menu too. It works in private messages as well: reading one, its ציטיר opens the new message with only the selected words quoted.
 * **Mention** (דערמאן) – insert an empty quote so the poster gets a notification (optionally copies it to the clipboard instead).
 * **Quote in another topic** – copy the post as a quote to paste in a different topic. It starts with the "קעפל: <topic>" link to the quoted post; or choose a מקור link at the end, both, or none. Optionally with its images, also the ones attached at the bottom.
 * **Who liked** – a small arrow on the like button opens the list of who liked the post, each name a link to their profile.

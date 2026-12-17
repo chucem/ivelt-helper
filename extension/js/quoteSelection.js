@@ -6,6 +6,10 @@
 // button again. Nothing pops up over the text, so it doesn't get in the way of double-clicking
 // or copying. Only where there's a reply box on the page, and not for words inside a quote.
 //
+// Private messages too: on the page for writing one, the earlier messages under the box quote
+// like posts (as do the posts under a full reply page). A message being read has no reply box,
+// so its ציטיר opens the new message as usual, with only the selected part quoted.
+//
 // On a phone (or zoomed in) the post's buttons are in its ⋯ menu, where phpBB keeps a copy of
 // each one, so the copy is marked too. Tapping ⋯ clears the selection on a touch screen, so the
 // selected words are kept while that menu is being used, and quoted from what was kept.
@@ -41,19 +45,50 @@
     let caret = null;
     let jumpToReply = false;
 
+    // A private message being read has no reply box: its ציטיר opens a new message with the whole
+    // message quoted. Then the selected part is kept for that page, which quotes only it instead
+    const PM_QUOTE_KEY = 'ihPmQuoteSelection';
+    const PM_QUOTE_MS = 60000;
+
+    function isPmView() {
+        return /\/ucp\.php$/.test(location.pathname) && !!document.querySelector('.post-buttons a[href*="action=quote"]');
+    }
+
     function init() {
-        if (!getTextarea() || !chrome.storage || !chrome.storage.local) return;
+        if ((!getTextarea() && !isPmView()) || !chrome.storage || !chrome.storage.local) return;
 
         chrome.storage.local.get([SETTING_KEY, JUMP_KEY], (items) => {
             jumpToReply = items[JUMP_KEY] !== false;
-            if (items[SETTING_KEY] !== false) start();
+            if (items[SETTING_KEY] !== false) {
+                usePmQuote();
+                start();
+            }
         });
+    }
+
+    // The new message's quote, cut down to the part selected in the message it came from
+    function usePmQuote() {
+        const textarea = getTextarea();
+        let kept = null;
+        try {
+            kept = JSON.parse(sessionStorage.getItem(PM_QUOTE_KEY));
+        } catch (e) { /* nothing kept */ }
+        sessionStorage.removeItem(PM_QUOTE_KEY);
+        const params = new URLSearchParams(location.search);
+        if (!textarea || !kept || Date.now() - kept.at > PM_QUOTE_MS
+            || params.get('action') !== 'quote' || params.get('p') !== kept.id) return;
+        const open = textarea.value.match(/^\s*(\[quote[^\]]*\])/i);
+        if (!open) return;
+        textarea.value = `${open[1]}\n${kept.text}\n[/quote]\n\n`;
+        const end = textarea.value.length;
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+        if (jumpToReply) goToReply(end);
     }
 
     function start() {
         const textarea = getTextarea();
 
-        ['mouseup', 'keyup', 'input'].forEach((type) => {
+        if (textarea) ['mouseup', 'keyup', 'input'].forEach((type) => {
             textarea.addEventListener(type, (event) => {
                 if (event.isTrusted) caret = textarea.selectionEnd;
             });
@@ -87,11 +122,17 @@
             const text = selectedText(content, marked.range);
             const selection = window.getSelection();
             const range = selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
-            const quoteHref = link.getAttribute('href');
+            const quoteHref = quotePageOf(link);
             showDone();
             selection.removeAllRanges();
             const finish = (quoted) => {
-                const end = addQuote(content, quoted);
+                if (!getTextarea()) {
+                    // a private message being read: on to the new message, which quotes this part
+                    sessionStorage.setItem(PM_QUOTE_KEY, JSON.stringify({ id: postIdOf(link), text: quoted, at: Date.now() }));
+                    location.href = link.href;
+                    return;
+                }
+                const end = addQuote(content, quoted, link);
                 if (jumpToReply) {
                     closeMenu(link);
                     goToReply(end);
@@ -302,10 +343,30 @@
     }
 
     // The forum's own ציטיר buttons of the post (not the extension's "ציטיר לעצטע", which has
-    // "last"): the one on the bar, and phpBB's copy of it in the ⋯ menu
+    // "last"): the one on the bar, and phpBB's copy of it in the ⋯ menu. A private message's goes
+    // to "action=quote", and the earlier posts or messages under a reply box quote with addquote()
+    const QUOTE_LINKS = '.post-buttons a[href*="mode=quote"], .post-buttons a[href*="action=quote"], .post-buttons a[onclick*="addquote("]';
     function findQuoteLinks(post) {
-        return [...post.querySelectorAll('.post-buttons a[href*="mode=quote"]')]
+        return [...post.querySelectorAll(QUOTE_LINKS)]
             .filter((link) => !link.querySelector('.last'));
+    }
+
+    // The post's or message's number, from its quote button (those under a reply box have no id)
+    function postIdOf(link) {
+        const href = link.getAttribute('href') || '';
+        const fromHref = href.includes('quote') ? new URL(href, location.href).searchParams.get('p') : null;
+        const fromClick = (link.getAttribute('onclick') || '').match(/addquote\(\s*(\d+)/);
+        return fromHref || (fromClick && fromClick[1]) || '';
+    }
+
+    // The page with the post's own BBCode quoted (see bbcodeOfSelection)
+    function quotePageOf(link) {
+        const href = link.getAttribute('href') || '';
+        if (href.includes('quote')) return href;
+        const id = postIdOf(link);
+        return /\/ucp\.php$/.test(location.pathname)
+            ? `./ucp.php?i=pm&mode=compose&action=quote&p=${id}`
+            : `./posting.php?mode=quote&p=${id}`;
     }
 
     // Marks all of the post's quote buttons (again each time, so a copy made since is marked too)
@@ -376,9 +437,11 @@
         return '';
     }
 
-    function addQuote(content, text) {
+    function addQuote(content, text, link) {
         const post = content.closest('.post') || content;
-        const postId = getPostId(content);
+        const postId = getPostId(content) || postIdOf(link);
+        // a private message is quoted by its message number
+        const idName = /\/ucp\.php$/.test(location.pathname) ? 'msg_id' : 'post_id';
         const usernameElm = post.querySelector('.username, .username-coloured');
         const username = usernameElm ? usernameElm.textContent.trim() : '';
         const userId = usernameElm && usernameElm.href ? new URL(usernameElm.href).searchParams.get('u') || '' : '';
@@ -387,7 +450,7 @@
 
         // The topic review under the reply box shows the date as plain text, without a <time>:
         // what isn't known is left out rather than written empty
-        const attributes = [`user_id=${userId}`, `time=${time}`, `post_id=${postId}`].filter((a) => !a.endsWith('='));
+        const attributes = [`user_id=${userId}`, `time=${time}`, `${idName}=${postId}`].filter((a) => !a.endsWith('='));
         const quote = `[quote="${username}" ${attributes.join(' ')}]\n${text}\n[/quote]`;
 
         // Where the cursor was in the text, or else after the quotes already on top. On a line of its
