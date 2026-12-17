@@ -5,7 +5,8 @@
 	// buttons, print, split notifications and editor undo. Only these go on the page.
 	const PAGE_SETTINGS = ['alwaysCopyTopic', 'copyAttachments', 'cachedTopicMappingExpire', 'forceUpdateTopicMapCache',
 		'quoteSourceLink', 'ShowMultiNotifs', 'olderNotifsPlus', 'bellMarkAllRead',
-		'splitQuotedNotifs', 'splitLikedNotifs', 'splitMentionedNotifs', 'splitPmNotifs', 'printShowLikes', 'printLikesStyle', 'editorUndo'];
+		'splitQuotedNotifs', 'splitLikedNotifs', 'splitMentionedNotifs', 'splitPmNotifs', 'printShowLikes', 'printLikesStyle', 'editorUndo',
+		'mentionSearchSpaces'];
 
 	if(chrome.storage){
 		chrome.storage.local.get([...PAGE_SETTINGS, 'warnOnLosingPost'], function(items){
