@@ -42,6 +42,7 @@ const preferencesOptions = [
 	'whoLiked',
 	'profileCards',
 	'mentionLinksById',
+	'mentionSearchSpaces',
 	'printShowLikes',
 	'printLikesStyle',
 	'editorUndo',

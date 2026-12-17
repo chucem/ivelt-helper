@@ -47,6 +47,7 @@ const defualtPreferences = {
   whoLiked: true,
   profileCards: true,
   mentionLinksById: false,
+  mentionSearchSpaces: true,
   printShowLikes: false,
   printLikesStyle: 'names',
   editorUndo: true,
