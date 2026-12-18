@@ -68,8 +68,9 @@ jobs:
         run: |
           mkdir -p dist
           cd extension
-          # The "key" only pins the extension ID for local unpacked testing; the store rejects it
-          jq 'del(.key)' manifest.json > manifest.tmp && mv manifest.tmp manifest.json
+          # The "key" only pins the extension ID for local unpacked testing; the store rejects it.
+          # A leftover test-build version_name ("-beta.N") would show as the store version's name
+          jq 'del(.key, .version_name)' manifest.json > manifest.tmp && mv manifest.tmp manifest.json
           zip -r -X "../${{ steps.version.outputs.zip }}" . -x '_metadata/*'
 
       - name: Write release notes with AI
