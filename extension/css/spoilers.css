@@ -125,9 +125,19 @@
 .ih-spoiler-hidden .ih-spoiler-picture::after {
     animation-play-state: running;
 }
+/* A hidden picture takes the click (the content around it takes none, and a spoiler with only a
+   picture is a tiny inline box, so the click went to what's under it: p7107700), and it's shown
+   small: a tall picture (e.g. in a signature) was a whole screen of blur. Full size once revealed */
+.ih-spoiler-hidden .ih-spoiler-picture {
+    pointer-events: auto;
+}
 @media screen {
     .ih-spoiler-hidden .spoilcontent dl:has(.ih-spoiler-picture) dd {
         display: none;
+    }
+    .ih-spoiler-hidden .ih-spoiler-picture img {
+        max-height: 120px;
+        width: auto;
     }
 }
 

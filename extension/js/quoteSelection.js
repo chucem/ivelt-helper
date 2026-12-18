@@ -6,9 +6,17 @@
 // button again. Nothing pops up over the text, so it doesn't get in the way of double-clicking
 // or copying. Only where there's a reply box on the page, and not for words inside a quote.
 //
+// Private messages too: on the page for writing one, the earlier messages under the box quote
+// like posts (as do the posts under a full reply page). A message being read has no reply box,
+// so its ציטיר opens the new message as usual, with only the selected part quoted.
+//
 // On a phone (or zoomed in) the post's buttons are in its ⋯ menu, where phpBB keeps a copy of
 // each one, so the copy is marked too. Tapping ⋯ clears the selection on a touch screen, so the
 // selected words are kept while that menu is being used, and quoted from what was kept.
+//
+// Selected words with formatting (a link, bold, a color, a smiley, a picture…) are quoted with it:
+// the post's own BBCode is read from its quote page, and the selected part is cut out of it (see
+// bbcodeOfSelection). Plain words are quoted as they are, without asking the forum.
 //
 // Runs as a content script (isolated world), controlled by the "quoteSelection" setting.
 
@@ -37,19 +45,50 @@
     let caret = null;
     let jumpToReply = false;
 
+    // A private message being read has no reply box: its ציטיר opens a new message with the whole
+    // message quoted. Then the selected part is kept for that page, which quotes only it instead
+    const PM_QUOTE_KEY = 'ihPmQuoteSelection';
+    const PM_QUOTE_MS = 60000;
+
+    function isPmView() {
+        return /\/ucp\.php$/.test(location.pathname) && !!document.querySelector('.post-buttons a[href*="action=quote"]');
+    }
+
     function init() {
-        if (!getTextarea() || !chrome.storage || !chrome.storage.local) return;
+        if ((!getTextarea() && !isPmView()) || !chrome.storage || !chrome.storage.local) return;
 
         chrome.storage.local.get([SETTING_KEY, JUMP_KEY], (items) => {
             jumpToReply = items[JUMP_KEY] !== false;
-            if (items[SETTING_KEY] !== false) start();
+            if (items[SETTING_KEY] !== false) {
+                usePmQuote();
+                start();
+            }
         });
+    }
+
+    // The new message's quote, cut down to the part selected in the message it came from
+    function usePmQuote() {
+        const textarea = getTextarea();
+        let kept = null;
+        try {
+            kept = JSON.parse(sessionStorage.getItem(PM_QUOTE_KEY));
+        } catch (e) { /* nothing kept */ }
+        sessionStorage.removeItem(PM_QUOTE_KEY);
+        const params = new URLSearchParams(location.search);
+        if (!textarea || !kept || Date.now() - kept.at > PM_QUOTE_MS
+            || params.get('action') !== 'quote' || params.get('p') !== kept.id) return;
+        const open = textarea.value.match(/^\s*(\[quote[^\]]*\])/i);
+        if (!open) return;
+        textarea.value = `${open[1]}\n${kept.text}\n[/quote]\n\n`;
+        const end = textarea.value.length;
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+        if (jumpToReply) goToReply(end);
     }
 
     function start() {
         const textarea = getTextarea();
 
-        ['mouseup', 'keyup', 'input'].forEach((type) => {
+        if (textarea) ['mouseup', 'keyup', 'input'].forEach((type) => {
             textarea.addEventListener(type, (event) => {
                 if (event.isTrusted) caret = textarea.selectionEnd;
             });
@@ -79,12 +118,30 @@
             if (!link || Date.now() < doneUntil) return;
             event.preventDefault();
             event.stopImmediatePropagation();
-            const end = addQuote(marked.content, selectedText(marked.content, marked.range));
+            const content = marked.content;
+            const text = selectedText(content, marked.range);
+            const selection = window.getSelection();
+            const range = selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+            const quoteHref = quotePageOf(link);
             showDone();
-            window.getSelection().removeAllRanges();
-            if (jumpToReply) {
-                closeMenu(link);
-                goToReply(end);
+            selection.removeAllRanges();
+            const finish = (quoted) => {
+                if (!getTextarea()) {
+                    // a private message being read: on to the new message, which quotes this part
+                    sessionStorage.setItem(PM_QUOTE_KEY, JSON.stringify({ id: postIdOf(link), text: quoted, at: Date.now() }));
+                    location.href = link.href;
+                    return;
+                }
+                const end = addQuote(content, quoted, link);
+                if (jumpToReply) {
+                    closeMenu(link);
+                    goToReply(end);
+                }
+            };
+            if (range && hasFormatting(range, content)) {
+                bbcodeOfSelection(quoteHref, range, content).then((bbcode) => finish(bbcode || text));
+            } else {
+                finish(text);
             }
         }, true);
     }
@@ -171,11 +228,145 @@
         return selection.toString().trim();
     }
 
+    // Whether the selected words have any formatting: inside the selection, or around all of it
+    // (a few words from the middle of a bold line, or of a link)
+    const FORMATTING = 'a, b, strong, i, em, u, s, strike, del, ins, sup, sub, font, span[style], img, code, ul, ol, li, table';
+    function hasFormatting(range, content) {
+        const fragment = range.cloneContents();
+        if (fragment.querySelector(FORMATTING)) return true;
+        let node = range.commonAncestorContainer;
+        if (node.nodeType !== Node.ELEMENT_NODE) node = node.parentElement;
+        for (; node && node !== content && content.contains(node); node = node.parentElement) {
+            if (node.matches(FORMATTING)) return true;
+        }
+        return false;
+    }
+
+    // The selected part of the post as BBCode: the post's source from its quote page (inside the
+    // [quote] the forum puts around it), with the tags taken out to find the selected words in it.
+    // The cut is closed where it ends inside a tag, and opened where it starts inside one. Null when
+    // the page can't be read or the words aren't found (then the plain words are quoted)
+    async function bbcodeOfSelection(quoteHref, range, content) {
+        try {
+            const response = await fetch(quoteHref);
+            if (!response.ok) return null;
+            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const message = page.querySelector('#message');
+            const wrapped = message && message.value;
+            const inner = wrapped && wrapped.match(/^\s*\[quote[^\]]*\]\n?([\s\S]*?)\n?\[\/quote\]\s*$/i);
+            if (!inner) return null;
+            return cutBBCode(inner[1], range, content);
+        } catch (e) {
+            return null;
+        }
+    }
+
+    // A tag: [b], [/b], [color=#f00], [url=…], [*]
+    const TAG = /\[(\/?)([a-z*][a-z0-9_*]*)(=[^\]]*)?(?:\s[^\]]*)?\]/gi;
+    // What these hold isn't shown as text (a picture, an attachment's file name)
+    const HIDDEN_CONTENT = ['img', 'attachment'];
+
+    function cutBBCode(source, range, content) {
+        // the source's shown letters, without spaces, each with where it is in the source
+        const letters = [];
+        const where = [];
+        let hiddenUntil = -1;
+        let last = 0;
+        const addText = (from, to) => {
+            for (let i = from; i < to; i++) {
+                if (i < hiddenUntil || /\s/.test(source[i])) continue;
+                letters.push(source[i]);
+                where.push(i);
+            }
+        };
+        TAG.lastIndex = 0;
+        let match;
+        while ((match = TAG.exec(source))) {
+            addText(last, match.index);
+            last = TAG.lastIndex;
+            const name = match[2].toLowerCase();
+            if (!match[1] && HIDDEN_CONTENT.includes(name)) {
+                const close = source.toLowerCase().indexOf(`[/${name}]`, last);
+                if (close !== -1) hiddenUntil = close;
+            }
+        }
+        addText(last, source.length);
+        const sourceText = letters.join('');
+
+        // the selected letters, smileys as their code (their picture's alt), pictures left out
+        const fragment = range.cloneContents();
+        fragment.querySelectorAll('img').forEach((img) => {
+            img.replaceWith(img.classList.contains('smilies') ? img.getAttribute('alt') || '' : '');
+        });
+        const selected = fragment.textContent.replace(/\s+/g, '');
+        if (!selected) return null;
+
+        // where it is: when the words are in the post more than once, the place nearest to where the
+        // selection starts in the post
+        const before = document.createRange();
+        before.setStart(content, 0);
+        before.setEnd(range.startContainer, range.startOffset);
+        const expected = before.toString().replace(/\s+/g, '').length;
+        let at = -1;
+        for (let i = sourceText.indexOf(selected); i !== -1; i = sourceText.indexOf(selected, i + 1)) {
+            if (at === -1 || Math.abs(i - expected) < Math.abs(at - expected)) at = i;
+        }
+        if (at === -1) return null;
+
+        let from = where[at];
+        let to = where[at + selected.length - 1] + 1;
+        // a picture or attachment that ends the selection: up to its closing tag
+        const hidden = source.slice(to).match(/^\s*\[(img|attachment)[^\]]*\][\s\S]*?\[\/\1\]/i);
+        if (hidden && range.cloneContents().querySelector('img:not(.smilies)')) to += hidden[0].length;
+
+        // the tags open where the cut starts, and those still open where it ends
+        const open = [];
+        const track = (text, offset) => {
+            TAG.lastIndex = 0;
+            let tag;
+            while ((tag = TAG.exec(text))) {
+                const name = tag[2].toLowerCase();
+                if (name === '*') continue;
+                if (!tag[1]) {
+                    open.push({ name, tag: tag[0] });
+                } else {
+                    const index = open.map((item) => item.name).lastIndexOf(name);
+                    if (index !== -1) open.splice(index);
+                }
+            }
+        };
+        track(source.slice(0, from));
+        const openAtStart = open.map((item) => item.tag).join('');
+        track(source.slice(from, to));
+        const closing = open.slice().reverse().map((item) => `[/${item.name}]`).join('');
+        return (openAtStart + source.slice(from, to) + closing).trim();
+    }
+
     // The forum's own ציטיר buttons of the post (not the extension's "ציטיר לעצטע", which has
-    // "last"): the one on the bar, and phpBB's copy of it in the ⋯ menu
+    // "last"): the one on the bar, and phpBB's copy of it in the ⋯ menu. A private message's goes
+    // to "action=quote", and the earlier posts or messages under a reply box quote with addquote()
+    const QUOTE_LINKS = '.post-buttons a[href*="mode=quote"], .post-buttons a[href*="action=quote"], .post-buttons a[onclick*="addquote("]';
     function findQuoteLinks(post) {
-        return [...post.querySelectorAll('.post-buttons a[href*="mode=quote"]')]
+        return [...post.querySelectorAll(QUOTE_LINKS)]
             .filter((link) => !link.querySelector('.last'));
+    }
+
+    // The post's or message's number, from its quote button (those under a reply box have no id)
+    function postIdOf(link) {
+        const href = link.getAttribute('href') || '';
+        const fromHref = href.includes('quote') ? new URL(href, location.href).searchParams.get('p') : null;
+        const fromClick = (link.getAttribute('onclick') || '').match(/addquote\(\s*(\d+)/);
+        return fromHref || (fromClick && fromClick[1]) || '';
+    }
+
+    // The page with the post's own BBCode quoted (see bbcodeOfSelection)
+    function quotePageOf(link) {
+        const href = link.getAttribute('href') || '';
+        if (href.includes('quote')) return href;
+        const id = postIdOf(link);
+        return /\/ucp\.php$/.test(location.pathname)
+            ? `./ucp.php?i=pm&mode=compose&action=quote&p=${id}`
+            : `./posting.php?mode=quote&p=${id}`;
     }
 
     // Marks all of the post's quote buttons (again each time, so a copy made since is marked too)
@@ -246,9 +437,11 @@
         return '';
     }
 
-    function addQuote(content, text) {
+    function addQuote(content, text, link) {
         const post = content.closest('.post') || content;
-        const postId = getPostId(content);
+        const postId = getPostId(content) || postIdOf(link);
+        // a private message is quoted by its message number
+        const idName = /\/ucp\.php$/.test(location.pathname) ? 'msg_id' : 'post_id';
         const usernameElm = post.querySelector('.username, .username-coloured');
         const username = usernameElm ? usernameElm.textContent.trim() : '';
         const userId = usernameElm && usernameElm.href ? new URL(usernameElm.href).searchParams.get('u') || '' : '';
@@ -257,7 +450,7 @@
 
         // The topic review under the reply box shows the date as plain text, without a <time>:
         // what isn't known is left out rather than written empty
-        const attributes = [`user_id=${userId}`, `time=${time}`, `post_id=${postId}`].filter((a) => !a.endsWith('='));
+        const attributes = [`user_id=${userId}`, `time=${time}`, `${idName}=${postId}`].filter((a) => !a.endsWith('='));
         const quote = `[quote="${username}" ${attributes.join(' ')}]\n${text}\n[/quote]`;
 
         // Where the cursor was in the text, or else after the quotes already on top. On a line of its

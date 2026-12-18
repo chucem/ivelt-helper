@@ -1,0 +1,62 @@
+/* The preview of a link in a post (js/linkPreview.js), in the theme's colors like the profile card */
+.ih-link-preview {
+    position: absolute;
+    z-index: 1000;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 320px;
+    padding: 8px 10px;
+    border: 1px solid var(--t-border, #B9C2C9);
+    border-radius: 8px;
+    background: var(--t-surface, #fff);
+    color: var(--t-text, #333);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+    direction: rtl;
+    text-align: right;
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+.ih-link-preview-site {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: bold;
+    font-size: 13px;
+}
+.ih-link-preview-site img {
+    flex: none;
+    width: 16px;
+    height: 16px;
+}
+.ih-link-preview-site + .ih-link-preview-address {
+    margin-top: 2px;
+    opacity: 0.8;
+}
+.ih-link-preview-note {
+    margin-top: 4px;
+    font-size: 11px;
+    opacity: 0.7;
+}
+.ih-link-preview-kind {
+    margin-bottom: 2px;
+    font-size: 11px;
+    opacity: 0.7;
+}
+.ih-link-preview-title {
+    font-weight: bold;
+    font-size: 13px;
+}
+.ih-link-preview-author {
+    margin-top: 4px;
+    color: var(--t-link, #105289);
+}
+.ih-link-preview-address {
+    direction: ltr;
+    text-align: left;
+    /* a long address keeps the box small */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+}

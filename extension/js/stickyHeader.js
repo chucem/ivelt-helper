@@ -7,16 +7,33 @@
 // With stickyTopicBar too (off by default), in a topic: once its title is all under the bar, the
 // title and the buttons row under it (reply, topic tools, pages) are moved into a third row under it, both
 // in one line, and moved back when scrolled up to their place again. The real ones are moved, not
-// copied, so the forum's drop-downs in them still work; an empty box keeps their place meanwhile
+// copied, so the forum's drop-downs in them still work; an empty box keeps their place meanwhile.
+// There "search this topic" is only its button, which opens the box (on a wide screen)
+//
+// stickyHeaderCrumbs off (asked for at p7092978): while frozen, the breadcrumbs row is left out, and
+// the search icon at its end moves to the top row
 (function(){
 	const navbar = document.querySelector('#page-header > .navbar');
 	if (!navbar) return; // not the forum, e.g. Cloudflare's check page
 
-	chrome.storage.local.get(['stickyHeader', 'stickyTopicBar'], function(items){
+	chrome.storage.local.get(['stickyHeader', 'stickyTopicBar', 'stickyHeaderCrumbs'], function(items){
 		if (items.stickyHeader !== true) return;
 
 		const root = document.documentElement;
 		root.classList.add('ih-sticky-header');
+		const noCrumbs = items.stickyHeaderCrumbs === false;
+		root.classList.toggle('ih-no-crumbs', noCrumbs);
+
+		// Without the breadcrumbs row, its search icon goes to the top row while frozen
+		const mainList = navbar.querySelector('#nav-main');
+		const searchItem = noCrumbs && navbar.querySelector('#nav-breadcrumbs .responsive-search');
+		const searchHome = searchItem && document.createComment('ih-search');
+		if (searchItem) searchItem.before(searchHome);
+		const placeSearch = (inTopRow) => {
+			if (!searchItem || !mainList) return;
+			if (inTopRow) mainList.append(searchItem);
+			else searchHome.after(searchItem);
+		};
 
 		// Takes the navbar's place while it's frozen, so the page under it doesn't jump up.
 		// Also tells where the navbar's top is, and how wide it is in the page
@@ -36,6 +53,7 @@
 				// The navbar's height before it leaves, so the spot keeps the page in place
 				spot.style.height = stuck ? `${navbar.offsetHeight}px` : '';
 				root.classList.toggle('ih-header-stuck', stuck);
+				placeSearch(stuck);
 				if (!stuck) {
 					navbar.style.left = navbar.style.width = '';
 					closeSearchBar();
@@ -91,8 +109,9 @@
 		pageBody.prepend(row);
 		const titleSpot = document.createElement('div');
 		const buttonsSpot = document.createElement('div');
-		// "first unread • N replies", the words before the page numbers: in the row they go next to
-		// the title, since on a narrow screen there's no room for them next to the buttons
+		// "first unread • N replies", the words before the page numbers: in the row they're put in a box
+		// of their own, still next to the page numbers as in the normal row; on a phone next to the
+		// title, since the buttons' line has no room for them
 		const pagination = buttons.querySelector(':scope > .pagination');
 		const pagesList = pagination && pagination.querySelector(':scope > ul');
 		const info = document.createElement('span');
@@ -121,7 +140,12 @@
 				while (pagesList && pagination.firstChild && pagination.firstChild !== pagesList) {
 					info.append(pagination.firstChild);
 				}
-				row.append(title, info, buttons);
+				if (pagesList && !window.matchMedia('(max-width: 700px)').matches) {
+					pagination.insertBefore(info, pagesList);
+					row.append(title, buttons);
+				} else {
+					row.append(title, info, buttons);
+				}
 			} else {
 				if (pagesList) pagination.prepend(...info.childNodes);
 				info.remove();
@@ -130,6 +154,17 @@
 			}
 			document.documentElement.classList.toggle('ih-topic-stuck', into);
 		};
+
+		// In the row the topic's search box is only its button: a click opens the box instead of
+		// searching for nothing (css/stickyHeader.css)
+		row.addEventListener('click', (e) => {
+			const button = e.target.closest('.search-box .button-search');
+			const input = button && button.closest('.search-box').querySelector('#search_keywords');
+			if (input && !input.value.trim()) {
+				e.preventDefault();
+				input.focus();
+			}
+		});
 
 		return {
 			row,
