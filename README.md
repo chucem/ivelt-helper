@@ -114,7 +114,7 @@ Extra buttons next to the regular quote button on every post:
 The store upload needs these repository secrets: `CWS_SERVICE_ACCOUNT_KEY` (a Google Cloud service account JSON key) and `CWS_PUBLISHER_ID` for the Chrome Web Store, and `EDGE_PRODUCT_ID`, `EDGE_CLIENT_ID`, `EDGE_API_KEY` for Edge Add-ons.
 
 ## Website and privacy policy
-The extension's [website](https://ivelthelper.com/) and [privacy policy](https://ivelthelper.com/privacy.html) live in the [chucem.github.io](https://github.com/chucem/chucem.github.io) repo.
+The extension's [website](https://ivelthelper.com/) and [privacy policy](https://ivelthelper.com/privacy) live in the [ivelthelper.com](https://github.com/chucem/ivelthelper.com) repo.
 
 ## Credits
 Made by members of אייוועלט; the full list is on the extension's settings page.
