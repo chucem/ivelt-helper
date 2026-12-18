@@ -19,6 +19,7 @@ const preferencesOptions = [
 	'compactQuotesMobile',
 	'titleOpensUnread',
 	'doubleClickLike',
+	'deletePostButton',
 	'ShowMultiNotifs',
 	'olderNotifsPlus',
 	'splitQuotedNotifs',

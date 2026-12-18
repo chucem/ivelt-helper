@@ -195,6 +195,7 @@ async function addBtn() {
 }
 
 function addDeleteButtonsWhenProfileReady() {
+    if (iveltSetting('deletePostButton') !== true) return;
     const header = document.getElementById('username_logged_in');
     if (!header || header.querySelector('a[href*="mode=viewprofile"]')) return;
     const observer = new MutationObserver(() => {
@@ -207,6 +208,7 @@ function addDeleteButtonsWhenProfileReady() {
 }
 
 function addDeletePostButton(buttons) {
+    if (iveltSetting('deletePostButton') !== true) return;
     if (buttons.querySelector('.ih-delete-post')) return;
     const post = buttons.closest('.post');
     const ownProfile = document.querySelector('#username_logged_in a[href*="mode=viewprofile"]');
@@ -231,6 +233,7 @@ function addDeletePostButton(buttons) {
 // Open the normal editor and let the user press Send to save.
 // Consume the fragment once, so a refresh cannot overwrite further typing.
 function preparePostDeletion() {
+    if (iveltSetting('deletePostButton') !== true) return;
     const address = new URL(location.href);
     if (address.pathname !== '/forum/posting.php' || address.searchParams.get('mode') !== 'edit' ||
         !/^\d+$/.test(address.searchParams.get('p') || '') || address.hash !== '#ivelt-helper-delete') return;
@@ -781,7 +784,7 @@ async function quoteInOtherTopic(url, postID, targetTopicId, imageData) {
 }
 
 
-preparePostDeletion();
+whenIveltSettingsReady(preparePostDeletion);
 
 whenIveltSettingsReady(() => {
     TOPIC_MAPPING_EXPIRE = iveltSetting("cachedTopicMappingExpire");

@@ -11,12 +11,16 @@ const source = read('extension/js/addTopicButtons.js');
 const editURL = 'https://www.ivelt.com/forum/posting.php?mode=edit&p=6837660';
 const markedURL = editURL + '#ivelt-helper-delete';
 
-function setup(t, html = topicHTML, url = 'https://www.ivelt.com/forum/viewtopic.php?t=48') {
+function setup(t, html = topicHTML, url = 'https://www.ivelt.com/forum/viewtopic.php?t=48', settings = { deletePostButton: true }) {
     const dom = new JSDOM(html, { url, runScripts: 'outside-only' });
     t.after(() => dom.window.close());
     const w = dom.window;
     const activity = { requests: 0, submissions: 0, inputs: 0 };
-    w.whenIveltSettingsReady = () => {};
+    w.iveltSetting = name => settings[name];
+    w.whenIveltSettingsReady = callback => {
+        // Exercise the editor startup; topic initialization is tested separately below.
+        if (callback === w.preparePostDeletion) callback();
+    };
     w.setTimeout = () => 0;
     w.confirm = () => { throw new Error('No extra confirmation should be shown'); };
     w.fetch = () => { activity.requests++; throw new Error('No background request should be sent'); };
@@ -29,8 +33,8 @@ function setup(t, html = topicHTML, url = 'https://www.ivelt.com/forum/viewtopic
     return { w, activity, load: () => w.eval(source) };
 }
 
-function topic(t) {
-    const setupResult = setup(t);
+function topic(t, settings) {
+    const setupResult = setup(t, topicHTML, undefined, settings);
     const { w } = setupResult;
     setupResult.load();
     const post = w.document.getElementById('p6837660');
@@ -39,8 +43,8 @@ function topic(t) {
     return { ...setupResult, post, buttons };
 }
 
-function editor(t, url = markedURL, action = editURL) {
-    const result = setup(t, editHTML, url);
+function editor(t, url = markedURL, action = editURL, settings) {
+    const result = setup(t, editHTML, url, settings);
     const form = result.w.document.querySelector('#postform');
     form.setAttribute('action', action);
     form.querySelector('[name="message"]').value = 'Original response';
@@ -79,7 +83,6 @@ test('signed-out pages get no delete link', t => {
 test('normal initialization adds the delete link alongside the other enhancements', async t => {
     const { w, buttons } = topic(t);
     w.fetchTopicMapping = async () => ({});
-    w.iveltSetting = () => false;
     w.parseDocument = () => {};
     w.$ = () => {};
     await w.addBtn();
@@ -153,4 +156,37 @@ test('a challenge page keeps the marker for when the normal edit page loads', t 
     assert.equal(w.location.hash, '#ivelt-helper-delete');
     assert.equal(activity.submissions, 0);
     assert.equal(activity.requests, 0);
+});
+
+for (const [name, settings] of [['unset', {}], ['off', { deletePostButton: false }]]) {
+    test(`setting ${name} hides the delete link and leaves marked edits alone`, t => {
+        const { w, buttons } = topic(t, settings);
+        w.addDeletePostButton(buttons);
+        assert.equal(buttons.querySelector('.ih-delete-post'), null);
+        const { message, activity, load } = editor(t, markedURL, editURL, settings);
+        load();
+        assert.equal(message.value, 'Original response');
+        assert.equal(activity.inputs, 0);
+        assert.equal(activity.submissions, 0);
+    });
+}
+
+test('preparing the deletion waits for the settings bridge', t => {
+    const { w, message, load } = editor(t);
+    w.eval(read('extension/js/settingsReady.js'));
+    // Let topic initialization finish without contacting the mapping service.
+    w.fetchTopicMapping = async () => ({});
+    load();
+    assert.equal(message.value, 'Original response');
+    w.fetchTopicMapping = async () => ({});
+    w.parseDocument = () => {};
+    w.$ = () => {};
+    let requestedKeys;
+    w.chrome = { storage: { local: { get(keys, callback) {
+        requestedKeys = keys;
+        callback({ deletePostButton: true });
+    } } } };
+    w.eval(read('extension/js/settingsHandler.js'));
+    assert.ok(requestedKeys.includes('deletePostButton'));
+    assert.equal(message.value, '.');
 });
