@@ -10,6 +10,8 @@
 [*][b]צו גרויסע עטעטשמענטס:[/b] ווען א פייל איז צו גרויס, אדער אזא סארט פייל איז נישט ערלויבט, ווייזט זיך דער Google Drive / Dropbox קנעפל גלייך אינעם ערראר באקס ("שטרויכלונג").
 [/list]
 
+[b]א קורצע ווידעא פון די נייע זאכן:[/b] [url=VIDEO_LINK]קוקט דא[/url]
+
 [b]פארבעסערונגען:[/b]
 [list]
 [*][b]דרוקן:[/b] די בלעטער ווערן נישט מער אפגעשניטן פון לינקס, ווען מען דרוקט מיט א גרעסערן סקעיל אדער אויף א שמאלן בלאט.
@@ -25,6 +27,19 @@
 ווער עס האט עס שוין, באקומט עס אליין אין א טאג ארום. צו באקומען גלייך: עפנט די סעטינגס פונעם עקסטענשען (רייט קליק אויפן אייקאן ← Options), און דרוקט "אפדעיט יעצט".
 נייע: [url=https://chromewebstore.google.com/detail/ivelt-helper-v2/ahidenbhdkloaingggdcijofobjboopi]Chrome Web Store[/url] | [url=https://microsoftedge.microsoft.com/addons/detail/ivelt-helper-v2/hnklcnfpeamfiflmpnmjphigmbjoeknc]Edge Add-ons[/url] | [url=https://github.com/chucem/ivelt-helper/releases/latest]GitHub[/url]
 
-[b]א יישר כח[/b] פאר [smention u=5372]קנאפער ידען[/smention] און [smention u=46750]פנחס משה[/smention], און א דאנק צו [smention u=40637]סושי[/smention] פארן געדאנק פון דערמאנונגען אין א ציטאט, און צו [smention u=43886]שוהם[/smention] פארן געדאנק פון קורצע נעמען אין דער דערמאנונג ליסטע.
+[b]געפעלט אייך דער עקסטענשען?[/b] גיט א ⭐ אויף [url=https://github.com/chucem/ivelt-helper]GitHub[/url], און א רעיטינג אויפן [url=https://chromewebstore.google.com/detail/ivelt-helper-v2/ahidenbhdkloaingggdcijofobjboopi/reviews]Chrome Web Store[/url] אדער [url=https://microsoftedge.microsoft.com/addons/detail/ivelt-helper-v2/hnklcnfpeamfiflmpnmjphigmbjoeknc]Edge Add-ons[/url]. דאס העלפט אנדערע עס צו געפינען.
+
+[center][img]https://www.ivelt.com/forum/download/file.php?avatar=5372_1774452904.png[/img]
+[b]א ריזיגן יישר כח[/b] פאר אונזער שר החסד הרב [smention u=5372]קנאפער ידען[/smention] פארן אנפירן די אפדעיט!
+[/center]
+
+[center][img]https://www.ivelt.com/forum/download/file.php?avatar=46750_1773021126.png[/img]
+[b]א יישר כח[/b] אויך פאר [smention u=46750]פנחס משה[/smention], וואס האט דאס ערשטע מאל צוגעלייגט צום עקסטענשען
+
+[b]א דאנק[/b] צו [smention u=40637]סושי[/smention] פארן געדאנק פון דערמאנונגען אין א ציטאט
+
+[img]https://www.ivelt.com/forum/download/file.php?avatar=43886_1763715038.png[/img]
+[b]א דאנק[/b] צו [smention u=43886]שוהם[/smention] פארן געדאנק פון קורצע נעמען אין דער דערמאנונג ליסטע
+[/center]
 
 פראבלעמען אדער געדאנקען? שרייבט דא אינעם אשכול, אדער אויף [url=https://github.com/chucem/ivelt-helper/issues]GitHub[/url].
