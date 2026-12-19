@@ -33,7 +33,9 @@ something already released. Never remove old entries: the pop-up shows every ver
 one the user had, each in its own section, so someone who skips a version still sees it.
 Every line about a new setting (or a change to one) links straight to it: write it as
 `{ text: '...', setting: '<the setting's id in settings.html>' }`, and the pop-up adds a link that
-opens the settings at that row, highlighted. Heimish Yiddish per the heimish-yiddish skill
+opens the settings at that row, highlighted. A line about a setting that is new in this release
+also gets `isNew: true`: only those get the "ניי" tag in the settings (a fix to an old setting
+links to it but isn't new). Heimish Yiddish per the heimish-yiddish skill
 (e.g. the fixes heading is פארבעסערונגען, "updated" is אפדעיטעד).
 
 ### READMEs

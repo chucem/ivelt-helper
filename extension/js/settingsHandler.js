@@ -4,8 +4,9 @@
 	// The settings the scripts in the page's world use (they can't reach chrome.storage): the topic
 	// buttons, print, split notifications and editor undo. Only these go on the page.
 	const PAGE_SETTINGS = ['alwaysCopyTopic', 'copyAttachments', 'cachedTopicMappingExpire', 'forceUpdateTopicMapCache',
-		'quoteSourceLink', 'deletePostButton', 'ShowMultiNotifs', 'olderNotifsPlus',
-		'splitQuotedNotifs', 'splitLikedNotifs', 'splitMentionedNotifs', 'splitPmNotifs', 'printShowLikes', 'printLikesStyle', 'editorUndo'];
+		'quoteSourceLink', 'deletePostButton', 'ShowMultiNotifs', 'olderNotifsPlus', 'bellMarkAllRead',
+		'splitQuotedNotifs', 'splitLikedNotifs', 'splitMentionedNotifs', 'splitPmNotifs', 'printShowLikes', 'printLikesStyle', 'editorUndo',
+		'mentionSearchSpaces'];
 
 	if(chrome.storage){
 		chrome.storage.local.get([...PAGE_SETTINGS, 'warnOnLosingPost'], function(items){

@@ -42,8 +42,12 @@
 		chrome.storage.local.get(['themesEnabled', 'theme', 'customTheme'], applyTheme);
 	}
 
+	// The forum's <html> has no id; another page at its address that has one keeps its own look
+	// from the start, with no moment of the theme before the check below
+	if(location.protocol !== 'chrome-extension:' && root.id) notForum = true;
+
 	try {
-		const cached = JSON.parse(localStorage.getItem(cacheKey));
+		const cached = !notForum && JSON.parse(localStorage.getItem(cacheKey));
 		if(cached && cached.vars)
 			setVars(cached.id, cached.vars);
 	} catch(e) {}

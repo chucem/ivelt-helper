@@ -44,6 +44,8 @@
       <li><div><a target="_blank" href="https://www.ivelt.com/forum/memberlist.php?mode=viewprofile&u=279">פאטאקי08</a></div></li>
       <li><div><a target="_blank" href="https://www.ivelt.com/forum/memberlist.php?mode=viewprofile&u=26914">שדכן גדול</a></div></li>
       <li><div><a target="_blank" href="https://www.ivelt.com/forum/memberlist.php?mode=viewprofile&u=24528">כ'זאג נישט אויס</a></div></li>
+      <li><div><a target="_blank" href="https://www.ivelt.com/forum/memberlist.php?mode=viewprofile&u=46750">פנחס משה</a></div></li>
+      <li><div><a target="_blank" href="https://www.ivelt.com/forum/memberlist.php?mode=viewprofile&u=40637">סושי</a></div></li>
       <li><div>יקירי קרתא דק"ק אייוועלט</div></li>
       <li><div style="user-select:none;">&thinsp;</div></li>
     </ul>
@@ -126,6 +128,10 @@
         <div class='row'>
           <input type='checkbox' id='openAttachmentsTab' class='option' />
           <label for='openAttachmentsTab' class='label'>ביים שרייבן א תגובה, עפן גלייך דעם "עטעטשמענטס" טעב (אנשטאט "אפציעס")</label>
+        </div>
+        <div class='row'>
+          <input type='checkbox' id='mentionSearchSpaces' class='option' />
+          <label for='mentionSearchSpaces' class='label'>ביים שרייבן א דערמאנונג (@נאמען) בלייבט די ליסטע אפן אויך נאך א ספעיס, צו קענען זוכן מיטן פולן נאמען</label>
         </div>
       </div>
 
@@ -215,8 +221,12 @@
           </div>
         </div>
         <div class='row row-indented'>
+          <input type='checkbox' id='stickyHeaderCrumbs' class='option' />
+          <label for='stickyHeaderCrumbs' class='label'>ווייז אויך די צווייטע שורה, וואו דו האלטסט (די פארומס) <span style="font-size: 0.8em;">(מיט דער אויבערשטער שורה די גאנצע צייט)</span></label>
+        </div>
+        <div class='row row-indented'>
           <input type='checkbox' id='stickyTopicBar' class='option' />
-          <label for='stickyTopicBar' class='label'>אין אן אשכול, ווייז אויך דעם נאמען פונעם אשכול מיט זיינע קנעפלעך (שרייב תגובה, די בלעטער) אין א דריטע שורה, ווען מען סקראלט ווייטער פון זיי <span style="font-size: 0.8em;">(מיט דער אויבערשטער שורה די גאנצע צייט)</span></label>
+          <label for='stickyTopicBar' class='label'>אין אן אשכול, ווייז אויך דעם נאמען פונעם אשכול מיט זיינע קנעפלעך (שרייב תגובה, זוכן, די בלעטער) אין נאך א שורה, ווען מען סקראלט ווייטער פון זיי <span style="font-size: 0.8em;">(מיט דער אויבערשטער שורה די גאנצע צייט)</span></label>
         </div>
         <div class='row'>
           <input type='checkbox' id='compactQuotesMobile' class='option' />
@@ -227,12 +237,20 @@
           <label for='spoilerPolish' class='label'>ווייז שענערע ספוילערס: די ווערטער און בילדער בלייבן אויף זייער פלאץ צוגעדעקט, און א קליק ווייזט זיי</label>
         </div>
         <div class='row'>
+          <input type='checkbox' id='linkPreviews' class='option' />
+          <label for='linkPreviews' class='label'>ווען מען האלט די מייזל אויף א לינק אין א תגובה, ווייז וואו עס פירט: דעם קעפל פון דעם אשכול, און ביי א תגובה אויך ווער עס האט געשריבן און די ערשטע ווערטער</label>
+        </div>
+        <div class='row'>
           <input type='checkbox' id='whoLiked' class='option' />
           <label for='whoLiked' class='label'>א קליינע פייל אויפן דאנק קנעפל ווייזט ווער עס האט באדאנקט די תגובה</label>
         </div>
         <div class='row'>
           <input type='checkbox' id='profileCards' class='option' />
           <label for='profileCards' class='label'>ווען מען האלט די מייזל אויף א נאמען, ווייז א קארטל מיט זיין פראפייל</label>
+        </div>
+        <div class='row'>
+          <input type='checkbox' id='mentionLinksById' class='option' />
+          <label for='mentionLinksById' class='label'>א דערמאנונג (@נאמען) פירט צום ריכטיגן פראפייל, אויך ווען מען האט געטוישט דעם נאמען, און אויך אין א ציטאט <span style="font-size: 0.8em;">(לאודט א בלאט אין הינטערגרונט ווען מען האלט די מייזל דערויף)</span></label>
         </div>
       </div>
 
@@ -303,6 +321,10 @@
         <div class='row row-indented'>
           <input type='checkbox' id='olderNotifsPlus' class='option' />
           <label for='olderNotifsPlus' class='label'>ווייז עלטערע אומגעליינטע נאטיפיקאציעס באזונדער, אין א גרויען "+N" <span style="font-size: 0.8em;">(אויסגעלאשן: זיי ווערן געציילט אינעם "נאטיפיקאציעס" גלעקל)</span></label>
+        </div>
+        <div class='row row-indented'>
+          <input type='checkbox' id='bellMarkAllRead' class='option' />
+          <label for='bellMarkAllRead' class='label'>א "צייכן אלס געליינט" לינק אין יעדן גלעקל <span style="font-size: 0.8em;">(פאר אלע אומגעליינטע פון יענעם סארט, אויך די עלטערע; עס פרעגט פריער מיט וויפיל)</span></label>
         </div>
         <div class='row'>
           <input type='checkbox' id='backgroundSync' class='option' />

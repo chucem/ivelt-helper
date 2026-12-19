@@ -1,9 +1,9 @@
 אייוועלט העלפער – שארטקאטס, נאטיפיקאציעס און אנדערע נוצליכע זאכן פאר די אייוועלט פארומס.
-רוב זאכן קען מען אנצינדן אדער אויסלעשן אין די עקסטענשען אנשטעלונגען, און זיי בלייבן די זעלבע אויף אלע קאמפיוטערס.
+רוב זאכן קען מען אנצינדן אדער אויסלעשן אין די עקסטענשען סעטינגס, און זיי בלייבן די זעלבע אויף אלע קאמפיוטערס.
 
 ★ קנעפלעך ביי א תגובה
 • ציטיר לעצטע – ביי א תגובה מיט ציטאטן אין איר, ציטיר נאר די לעצטע תגובה.
-• ציטיר אנגעצייכנטע ווערטער – צייכנט אן ווערטער אין א תגובה, און ציטירט נאר זיי. אויף א טעלעפאן אויך פונעם ⋯ מעניו.
+• ציטיר אנגעצייכנטע ווערטער – צייכנט אן ווערטער אין א תגובה, און ציטירט נאר זיי, מיט לינקס, באלד און בילדער. אויך אין פריוואטע מעסעדזשעס, און אויף א טעלעפאן פונעם ⋯ מעניו.
 • דערמאן תגובה – דער שרייבער באקומט א נאטיפיקאציע.
 • ציטיר אין אנדערע אשכול – מיט דער "קעפל: ..." לינק צו דער תגובה (אדער א מקור לינק), און אויב מען וויל, מיט די בילדער.
 • ציטיר אינעם קאמענטארן אשכול – עפנט א תגובה דארט מיט דעם ציטאט שוין אריינגעלייגט.
@@ -18,8 +18,8 @@
 • א נומער אויפן אייקאן מיט וויפיל אומגעליינטע נאטיפיקאציעס עס זענען דא, און בראוזער נאטיפיקאציעס, אפילו ווען אייוועלט איז נישט אפן.
 • א מעלדונג ווען נייע תגובות קומען צו אינעם אשכול וואס מען ליינט.
 • באזונדערע נאטיפיקאציע גלעקלעך פאר ציטירט, באדאנקט, דערמאנט און פריוואטע מעסעדזשעס (מען קלייבט וועלכע), מיט א גרויען "+N" פאר עלטערע אומגעליינטע.
-• א @דערמאנונג אין א תגובה איז א לינק צום באנוצער'ס פראפייל.
-• צייכן אלס געליינט לויט סארט – למשל נאר די באדאנקט, מיט וויפיל עס זענען דא.
+• א @דערמאנונג אין א תגובה איז א לינק צום באנוצער'ס פראפייל, אויך ווען ער האט געטוישט דעם נאמען.
+• צייכן אלס געליינט לויט סארט – למשל נאר די באדאנקט, מיט וויפיל עס זענען דא, אויך גלייך פון יעדן גלעקל.
 
 ★ מערערע אקאונטס
 • בלייב אריינגעלאגט אין עטליכע אקאונטס, און טויש צווישן זיי פונעם עקסטענשען מעניו.
@@ -29,7 +29,8 @@
 • צוריקדרייען (Ctrl+Z) און ווידער טון (Ctrl+Y) ביים שרייבן.
 • בילדער פארקלענערער: פארקלענערט בילדער אז זיי זאלן אריינפאסן אין די גרייס פון אן עטעטשמענט, און מאכט א גאנצן פאלדער אין איין ZIP.
 • פעיסט א בילד גלייך אין די תגובה.
-• לייגט ארויף פיילס אויף דיין אייגענעם Google Drive אדער Dropbox, און לייגט אריין דעם לינק אין דער תגובה, אויך אין א פריוואטע מעסעדזש. מען קען זיי שלעפן גלייך אויפן קנעפל, און אויב מען וויל גייט א ווידיא וואס מען שלעפט אריין אין דער תגובה אויך אהין. מען זעט וויפיל איז שוין ארויף, מען קען עס אפשטעלן, און ווען די אינטערנעט פאלט אראפ גייט עס ווייטער פון וואו עס האט זיך אפגעשטעלט.
+• לייגט ארויף פיילס אויף דיין אייגענעם Google Drive אדער Dropbox, און לייגט אריין דעם לינק אין דער תגובה, אויך אין א פריוואטע מעסעדזש. מען קען זיי שלעפן גלייך אויפן קנעפל, און אויב מען וויל גייט א ווידיא וואס מען שלעפט אריין אין דער תגובה אויך אהין. מען זעט וויפיל איז שוין ארויף, מען קען עס אפשטעלן, און ווען די אינטערנעט פאלט אראפ גייט עס ווייטער פון וואו עס האט זיך אפגעשטעלט. ווען אן עטעטשמענט איז צו גרויס ווייזט זיך דער קנעפל גלייך אינעם ערראר באקס.
+• די ליסטע פון נעמען ביי א @דערמאנונג בלייבט אפן נאך א ספעיס, צו זוכן מיטן פולן נאמען.
 • ווארנט איידער מען פארלאזט א בלאט מיט א נישט-געשיקטע תגובה.
 
 ★ קיבאורד שארטקאטס
@@ -39,21 +40,22 @@
 • Alt+A – אקטיווע אשכולות  •  Alt+H – הויפט בלאט  •  Alt+N – נאטיפיקאציעס  •  Alt+M – קומענדיגע אומגעליינטע נאטיפיקאציע
 
 ★ ליינען
-• א קליק אויף אן אשכול מיט נייע תגובות עפנט עס ביי דער ערשטער אומגעליינטער תגובה.
+• א קליק אויף אן אשכול מיט נייע תגובות עפנט עס ביי דער ערשטער אומגעליינטער תגובה, אויך אין די בוקמארקס און סובסקריבשאנס.
+• לינק פריוויאו – האלט די מייזל אויף א לינק צו זען וואו עס פירט: דעם אשכול און ווער עס האט געשריבן, אדער די סייט'ס נאמען און לאגא.
 • שענערע ספוילערס: די ווערטער און בילדער בלייבן צוגעדעקט אויף זייער פלאץ, א קליק ווייזט זיי, און מען קען זיי צוריק באהאלטן.
-• די אויבערשטע שורה (שנעלע לינקס, נאטיפיקאציעס און זוכן) קען בלייבן אויבן די גאנצע צייט, אויב מען וויל מיט דעם נאמען פונעם אשכול און זיינע קנעפלעך.
+• די אויבערשטע שורה (שנעלע לינקס, נאטיפיקאציעס און זוכן) קען בלייבן אויבן די גאנצע צייט, אויב מען וויל מיט דעם נאמען פונעם אשכול און זיינע קנעפלעך, און מען קען אויסלעשן די צווייטע שורה.
 • 16 קאליר טעמעס, העל און טונקל.
 
 ★ אויף א טעלעפאן
-• א זוך קעסטל מיט גוגל זוך, גלייך פונעם זוך אייקאן.
-• גרעסערע קנעפלעך איבערן תגובה קעסטל, און דער לינק קנעפל ארבעט.
+• א זוך באקס מיט גוגל זוך, גלייך פונעם זוך אייקאן.
+• גרעסערע קנעפלעך איבערן תגובה באקס, און דער לינק קנעפל ארבעט.
 • ציטאטן אין ציטאטן ווערן נישט א שמאלע זייל.
 
 ★ אנדערע
 • גוגל זוך אינעם אשכול, אדער אין גאנץ אייוועלט.
 • פרינט עטליכע בלעטער אדער א גאנצן אשכול מיט איינמאל, אויב מען וויל מיט ווער עס האט באדאנקט.
 • א פאפ-אפ אויפן אייקאן מיט גיכע לינקס, אריינלאגן, און עמערזשענסי ארויסלאגן.
-• אנשטעלונגען אין גרופעס, מיט א זוך קעסטל.
+• סעטינגס אין גרופעס, מיט א זוך באקס.
 
 https://ivelthelper.com/
 
@@ -64,7 +66,7 @@ Most features can be turned on or off in the extension's settings, and they stay
 
 ★ Post buttons
 • Quote last – for a post with quotes in it, quote only the last reply.
-• Quote selected words – select words in a post and quote only them. On a phone, from the ⋯ menu too.
+• Quote selected words – select words in a post and quote only them, with links, bold and pictures. In private messages too, and on a phone from the ⋯ menu.
 • Mention – the poster gets a notification.
 • Quote in another topic – with the "קעפל: ..." link to the post (or a source link), and the images if you want.
 • Quote in the comments topic – opens a reply there with the quote already in it.
@@ -79,8 +81,8 @@ Most features can be turned on or off in the extension's settings, and they stay
 • Unread count on the toolbar icon, and browser notifications, even when אייוועלט isn't open.
 • An alert when new replies arrive in the topic you're reading.
 • Separate notification bells for quotes, likes, mentions and private messages (you choose which), with a grey "+N" for older unread ones.
-• An @mention in a post links to that user's profile.
-• Mark read by kind – e.g. only the likes, with how many there are.
+• An @mention in a post links to that user's profile, also after they changed their name.
+• Mark read by kind – e.g. only the likes, with how many there are, also right from each bell.
 
 ★ More than one account
 • Stay signed in to several accounts, and switch between them from the toolbar popup.
@@ -90,7 +92,8 @@ Most features can be turned on or off in the extension's settings, and they stay
 • Undo (Ctrl+Z) and redo (Ctrl+Y) while writing.
 • Image resizer: shrinks images to fit the attachment size, and packs a whole folder into one ZIP.
 • Paste an image straight into a post.
-• Upload files to your own Google Drive or Dropbox and insert the link in the post, in private messages too. Drag files straight onto the button, and optionally a video dragged into the post goes there too. See how much is up, cancel it, and if the connection drops it goes on from where it stopped.
+• Upload files to your own Google Drive or Dropbox and insert the link in the post, in private messages too. Drag files straight onto the button, and optionally a video dragged into the post goes there too. See how much is up, cancel it, and if the connection drops it goes on from where it stopped. When an attachment is too big, the button shows right in the forum's error box.
+• The @mention list stays open past a space, to search by the full name.
 • A warning before leaving a page with an unsent post.
 
 ★ Keyboard shortcuts
@@ -100,9 +103,10 @@ Most features can be turned on or off in the extension's settings, and they stay
 • Alt+A – active topics  •  Alt+H – home page  •  Alt+N – notifications  •  Alt+M – next unread notification
 
 ★ Reading
-• Clicking a topic with new replies opens it at the first unread post.
+• Clicking a topic with new replies opens it at the first unread post, in bookmarks and subscribed topics too.
+• Link preview – rest the mouse on a link to see where it goes: the topic and who wrote it, or the site's name and logo.
 • Nicer spoilers: words and pictures stay covered in place until clicked, and can be covered again.
-• Optionally keep the top bar (quick links, notifications and search) at the top while scrolling, with the topic's title and buttons if you want.
+• Optionally keep the top bar (quick links, notifications and search) at the top while scrolling, with the topic's title and buttons if you want, and the second row can be left out.
 • 16 color themes, light and dark.
 
 ★ On a phone

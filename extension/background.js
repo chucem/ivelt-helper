@@ -19,12 +19,14 @@ const defualtPreferences = {
   forceUpdateTopicMapCache: false,
   stickyPostButtons: false,
   stickyHeader: false, // the navbar stays at the top while scrolling
+  stickyHeaderCrumbs: true, // with it, the breadcrumbs row too (off: only the top row, p7092978)
   stickyTopicBar: false, // with it, in a topic also its title and buttons (reply, pages) as a row under the bar
   compactQuotesMobile: true, // on a phone, quotes inside quotes without the space at the sides
   titleOpensUnread: true,
   doubleClickLike: false,
   deletePostButton: false,
   ShowMultiNotifs: true,
+  bellMarkAllRead: true, // with split bells: a "mark read" link in each bell, for all of that kind
   olderNotifsPlus: true, // with split bells: older unread notifications in a grey +N; off, they're counted in the general bell
   // with split bells, which kinds get a bell of their own; one turned off stays in the general bell
   splitQuotedNotifs: true,
@@ -44,8 +46,11 @@ const defualtPreferences = {
   openAttachmentsTab: true,
   copyPostLink: true,
   copyTopicLink: 'heading', // in a topic, a click on its title copies: 'heading' a "קעפל: ..." link, 'link' only the address, 'off' nothing (it opens)
+  linkPreviews: false,
   whoLiked: true,
   profileCards: true,
+  mentionLinksById: true,
+  mentionSearchSpaces: true,
   printShowLikes: false,
   printLikesStyle: 'names',
   editorUndo: true,
