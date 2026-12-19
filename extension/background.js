@@ -24,6 +24,7 @@ const defualtPreferences = {
   compactQuotesMobile: true, // on a phone, quotes inside quotes without the space at the sides
   titleOpensUnread: true,
   doubleClickLike: false,
+  deletePostButton: false,
   ShowMultiNotifs: true,
   bellMarkAllRead: true, // with split bells: a "mark read" link in each bell, for all of that kind
   olderNotifsPlus: true, // with split bells: older unread notifications in a grey +N; off, they're counted in the general bell

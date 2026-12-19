@@ -34,6 +34,7 @@ const SYNCED_SETTINGS = [
   'compactQuotesMobile',
   'titleOpensUnread',
   'doubleClickLike',
+  'deletePostButton',
   'ShowMultiNotifs',
   'olderNotifsPlus',
   'bellMarkAllRead',
