@@ -26,6 +26,7 @@
     const EXCERPT_LENGTH = 160;
     const LOGO = 'https://www.google.com/s2/favicons?sz=32&domain=';
     const HIDE_DELAY_MS = 300; // time to move the mouse from the link onto the box
+    const REST_DISTANCE_PX = 6; // a smaller move counts as resting (a hand is never quite still)
     const MONTHS = ['יאנואר', 'פעברואר', 'מארטש', 'אפריל', 'מאי', 'יוני', 'יולי', 'אויגוסט', 'סעפטעמבער', 'אקטאבער', 'נאוועמבער', 'דעצעמבער'];
 
     const previews = new Map(); // fetched address -> promise of the preview, or null
@@ -33,6 +34,8 @@
     let hoveredLink = null;
     let showTimeout;
     let hideTimeout;
+    let restAt = null; // where the mouse was when the wait to show the box last started
+    let showAfterRest = null; // shows the hovered link's box
 
     function init() {
         if (!chrome.storage || !chrome.storage.local) return;
@@ -62,8 +65,21 @@
                 link.dataset.ihTitle = link.title;
                 link.removeAttribute('title');
             }
-            showTimeout = setTimeout(() => show(link, target), SHOW_DELAY_MS);
+            restAt = { x: event.clientX, y: event.clientY };
+            showAfterRest = () => show(link, target);
+            showTimeout = setTimeout(showAfterRest, SHOW_DELAY_MS);
         });
+
+        // the mouse only passing over the link: the wait starts again each time it moves on, so the
+        // box shows once it rests on the link (as on a long link it's moved along), not on the way
+        // through
+        document.addEventListener('mousemove', (event) => {
+            if (!hoveredLink || box || !restAt || !hoveredLink.contains(event.target)) return;
+            if (Math.hypot(event.clientX - restAt.x, event.clientY - restAt.y) < REST_DISTANCE_PX) return;
+            restAt = { x: event.clientX, y: event.clientY };
+            clearTimeout(showTimeout);
+            showTimeout = setTimeout(showAfterRest, SHOW_DELAY_MS);
+        }, { passive: true });
 
         // off the link or the box, but not from one to the other: closes after a moment, so the
         // mouse can cross the gap between them
@@ -89,7 +105,10 @@
             delete hoveredLink.dataset.ihTitle;
         }
         hoveredLink = null;
+        restAt = null;
+        showAfterRest = null;
         if (box) box.remove();
+        box = null;
     }
 
     // What a link's preview is made of, or nothing for a link that gets none
