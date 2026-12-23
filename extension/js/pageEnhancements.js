@@ -365,7 +365,33 @@ function showCopiedTip(anchor, text = 'לינק קאפירט ✓') {
   setTimeout(() => tip.remove(), 1600);
 }
 
+// Keep each post's subject line clear of its own .post-buttons bar (css/appcss.css): phpBB only
+// leaves 180px, so our added buttons (and the who-liked arrow) covered the end of long subjects
+// instead of making them wrap earlier (p7128514, p7128340). Updates as buttons are added, liked,
+// or folded into the ⋯ menu, while ignoring the wider .sticky-post frame while scrolling
+function keepSubjectClearOfButtons() {
+  const update = (btn) => {
+    if (btn.classList.contains('sticky-post')) return;
+    const heading = btn.parentElement?.querySelector(':scope > h3');
+    if (!heading) return;
+    const width = btn.getBoundingClientRect().width;
+    if (width > 0) {
+      heading.style.setProperty('--ih-post-buttons-width', `${Math.max(180, Math.ceil(width) + 8)}px`);
+    }
+  };
+
+  const observer = new ResizeObserver((entries) => {
+    entries.forEach((entry) => update(entry.target));
+  });
+
+  document.querySelectorAll('.has-profile .postbody .post-buttons').forEach((btn) => {
+    observer.observe(btn);
+    update(btn);
+  });
+}
+
 // not the forum, e.g. Cloudflare's check page
 if (document.getElementById('page-body')) {
+  keepSubjectClearOfButtons();
   chrome.storage.local.get(['stickyPostButtons', 'copyPostLink', 'copyTopicLink', 'compactQuotesMobile', 'warnOnLosingPost'], enchancePage);
 }
