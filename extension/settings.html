@@ -11,6 +11,7 @@
   <!-- the page follows the forum's color theme, loaded early so it doesn't flash white first -->
   <script src="js/themes.data.js"></script>
   <script src="js/theme.js"></script>
+  <script src="js/forumFont.js"></script>
 
   </head>
   <body>
@@ -210,6 +211,35 @@
 
       <div class='settings-group'>
         <h3>אויסקוק פון א בלאט</h3>
+        <div class='row'>
+          <label for='forumFont' class='label'>פאנט פון אייוועלט</label>
+          <select id='forumFont' class='option'>
+            <option value="default">די רעגולערע</option>
+            <option value="old">די אלטע אנדרויד פאנט</option>
+            <option value="installed">א פאנט פון מיין קאמפיוטער</option>
+            <option value="file">א פאנט פייל</option>
+          </select>
+          <span id='forumFontNameField' class='hidden'>
+            <input type='text' id='forumFontName' class='option text-input' list='installedFonts' placeholder='נאמען פון די פאנט' aria-label='נאמען פון די פאנט' />
+            <datalist id='installedFonts'>
+              <option value="David"></option>
+              <option value="FrankRuehl"></option>
+              <option value="Narkisim"></option>
+              <option value="Miriam"></option>
+              <option value="Gisha"></option>
+              <option value="Segoe UI"></option>
+              <option value="Tahoma"></option>
+              <option value="Times New Roman"></option>
+            </datalist>
+            <span id='forumFontNameMissing' class='hidden'>די פאנט איז נישט דא אויף דעם קאמפיוטער</span>
+          </span>
+          <span id='forumFontFileField' class='hidden'>
+            <input type='file' id='forumFontFile' class='hidden' accept='.ttf,.otf,.woff,.woff2' />
+            <label for='forumFontFile' class='button'>קלייב א פייל</label>
+            <bdi id='forumFontFileName'></bdi>
+          </span>
+          <div class='font-sample'>אזוי זעט אויס די פאנט: נייעס און באריכטן <b>פון ארום די וועלט</b> 123</div>
+        </div>
         <div class='row-pair'>
           <div class='row'>
             <input type='checkbox' id='stickyPostButtons' class='option' />
@@ -417,6 +447,7 @@
   <script src="js/whatsNew.data.js"></script>
   <script src="js/whatsNew.js"></script>
   <script src="js/settingsTheme.js"></script>
+  <script src="js/settingsFont.js"></script>
   <script src="js/settings.js"></script>
 </div>
   </body>
