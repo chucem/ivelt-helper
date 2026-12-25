@@ -382,3 +382,16 @@ select {
   .aaa .row + h2 {
     margin-top: 30px;
   }
+
+/* the sample line of the font setting, in the forum's own fonts so js/forumFont.js changes it too */
+.font-sample {
+  font-family: Verdana, Helvetica, Arial, sans-serif;
+  font-size: 1.1em;
+  margin-top: 6px;
+}
+
+label.button {
+  color: var(--ui-link);
+  cursor: pointer;
+  text-decoration: underline;
+}

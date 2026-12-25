@@ -53,6 +53,8 @@ const defualtPreferences = {
   printShowLikes: false,
   printLikesStyle: 'names',
   editorUndo: true,
+  forumFont: 'default', // 'old' the old Android font, 'installed' the one named in forumFontName, 'file' the one in forumFontFile
+  forumFontName: '',
   themesEnabled: false,
   theme: 'default',
   multiAccounts: false, // keeps the session cookies of more than one account, so it's off until turned on

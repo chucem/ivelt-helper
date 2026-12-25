@@ -33,7 +33,7 @@
         "*://*.ivelt.com/forum/?*"
       ],
       "css": ["css/themes.css"],
-      "js": ["js/themes.data.js", "js/theme.js"],
+      "js": ["js/themes.data.js", "js/theme.js", "js/forumFont.js"],
       "run_at": "document_start"
     },
     {
@@ -235,6 +235,12 @@
         "*://*.ivelt.com/forum/?*"
       ],
       "js": ["js/accounts.js"]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["fonts/NotoSansHebrew-Regular.ttf", "fonts/NotoSansHebrew-Bold.ttf"],
+      "matches": ["*://*.ivelt.com/*"]
     }
   ],
   "background": {
