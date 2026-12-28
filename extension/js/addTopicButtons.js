@@ -114,6 +114,21 @@ function replaceAttachmentsWithImgBBCode(text, imageData) {
         ? `${text.trimEnd()}\n${bottom}`
         : `${text.slice(0, end).trimEnd()}\n${bottom}\n${text.slice(end)}`;
 }
+
+// parseDocument at the end of addBtn has phpBB set up the bar's ⋯ menu again, with our buttons in it,
+// but its first setup, from the page load, keeps running on every resize. When the bar got too narrow
+// after the load, that one hid the forum's own buttons first, for the menu addBtn took out, and with
+// those hidden the rest fit: they were gone, with no ⋯. So each button gets a new list item, and the
+// first setup is left with the old ones. The links themselves are moved, with their listeners
+function renewButtonItems(btn) {
+    btn.querySelectorAll(':scope > li:not(.responsive-menu)').forEach(li => {
+        const fresh = li.cloneNode(false);
+        fresh.classList.remove('hidden');
+        fresh.append(...li.childNodes);
+        li.replaceWith(fresh);
+    });
+}
+
 async function addBtn() {
     let onlyLastQuote = window.location.href.includes("last=true");
     if (onlyLastQuote) {
@@ -141,11 +156,7 @@ async function addBtn() {
             return;
         }
         needUpdating = true
-        btn.querySelectorAll('li.hidden:not(.responsive-menu)').forEach(b => {
-            if (b.getAttribute('class') === "hidden") {
-                b.removeAttribute('class')
-            }
-        })
+        renewButtonItems(btn);
 
         addUnderlineForQuoteBtn(btn);
 

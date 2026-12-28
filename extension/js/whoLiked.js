@@ -14,7 +14,7 @@
         chrome.storage.local.get([SETTING_KEY], (items) => {
             if (items[SETTING_KEY] === false) return;
 
-            document.querySelectorAll('.post-buttons .postlove-li').forEach(syncArrow);
+            syncArrows(document.querySelectorAll('.post-buttons .postlove-li'));
 
             // A like or unlike turns the icon into .liked/.like (postlove's own script): the arrow
             // comes on a post liked from 0, and goes when the last like is taken back
@@ -24,7 +24,7 @@
                     const likeItem = mutation.target.closest && mutation.target.closest('.post-buttons .postlove-li');
                     if (likeItem) changed.add(likeItem);
                 });
-                changed.forEach(syncArrow);
+                syncArrows(changed);
             }).observe(document.getElementById('page-body'), { attributes: true, attributeFilter: ['class', 'title'], subtree: true });
 
             // Capturing, since phpBB's dropdown buttons (like the ⋯ menu on a phone) stop their
@@ -38,6 +38,16 @@
                 if (event.key === 'Escape') closeList();
             });
         });
+    }
+
+    // phpBB moves the post buttons into the ⋯ menu when they don't fit, but it only checks when the
+    // page is set up and on a resize. The arrow makes the like button wider, so where everything just
+    // fit it went to a second row, over the post (p7134980). Check once more
+    function syncArrows(likeItems) {
+        const arrowCount = () => document.querySelectorAll('.ih-likes-arrow').length;
+        const before = arrowCount();
+        likeItems.forEach(syncArrow);
+        if (arrowCount() !== before) window.dispatchEvent(new Event('resize'));
     }
 
     // The arrow is there only while somebody liked the post, me included
