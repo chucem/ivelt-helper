@@ -257,6 +257,7 @@ function preparePostDeletion() {
 
     address.hash = '';
     history.replaceState(history.state, '', address.href);
+    message.dataset.ihDeletePost = ''; // for js/drafts.js: this "." isn't a draft
     message.value = '.';
     message.dispatchEvent(new Event('input', { bubbles: true }));
     message.focus();

@@ -33,9 +33,12 @@
 
         let saveTimeout;
         let typed = false;
+        // The "." that the "אויסמעקן תגובה" button puts in (js/addTopicButtons.js) isn't something the
+        // user wrote: it's not kept, and doesn't replace a draft that is
+        const isDeletePeriod = () => 'ihDeletePost' in textarea.dataset && textarea.value === '.';
         const save = () => {
             clearTimeout(saveTimeout);
-            if (offered && !typed) return;
+            if ((offered && !typed) || isDeletePeriod()) return;
             const text = textarea.value;
             const attachments = formAttachments(form);
             store(key, text.trim() ? { text, attachments, savedAt: Date.now() } : null);
@@ -46,6 +49,8 @@
         };
 
         textarea.addEventListener('input', () => {
+            if (isDeletePeriod()) return;
+            delete textarea.dataset.ihDeletePost; // from here on it's the user's own text
             typed = true;
             saveSoon();
         });
