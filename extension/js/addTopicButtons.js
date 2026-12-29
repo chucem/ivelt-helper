@@ -244,7 +244,7 @@ function addDeletePostButton(buttons) {
     if (!edit) return;
     const address = new URL(edit.href, location.href);
     address.hash = 'ivelt-helper-delete';
-    const button = createButton(address.href, 'fa-trash', 'אויסמעקן תגובה: עפן רעדאגיר מיט א פונקט, דערנאך דריק שיק', 'אויסמעקן תגובה', null);
+    const button = createButton(address.href, 'fa-trash', 'מעק אויס די תגובה: עס בלייבט נאר א פינטל. דערנאך דרוק "שיק"', 'אויסמעקן תגובה', null);
     button.a.classList.add('ih-delete-post');
     edit.closest('li').after(button.li);
 }
@@ -270,7 +270,12 @@ function preparePostDeletion() {
     message.dispatchEvent(new Event('input', { bubbles: true }));
     message.focus();
     message.setSelectionRange(1, 1);
-    iveltNotify('די תגובה איז גרייט צום אויסמעקן. דריק "שיק" צו היטן דעם פונקט.', 10000);
+    // Only the text is replaced: the post's attachments stay up unless the user deletes them too
+    if (form.querySelector('input[name^="attachment_data["][name$="[attach_id]"]')) {
+        iveltNotify('די עטעטשמענטס בלייבן נאך. מעק זיי אויך אויס, און דרוק "שיק".', 20000);
+    } else {
+        iveltNotify('עס איז געבליבן נאר א פינטל. דרוק "שיק", און די תגובה איז אויסגעמעקט.', 10000);
+    }
 }
 
 function addSimpleButton(btn, href, customClass, title, text, onclick, itext=""){

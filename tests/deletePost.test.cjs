@@ -124,6 +124,20 @@ test('the marked edit page prepares exactly a period; only clicking Send submits
     assert.equal(activity.savedMessage, '.');
 });
 
+test('warns that attachments stay, only when the post has any', t => {
+    const notice = w => w.document.getElementById('ivelt-notify').textContent;
+    const withFile = editor(t);
+    withFile.load();
+    assert.match(notice(withFile.w), /עטעטשמענטס בלייבן/);
+    assert.equal(withFile.form.querySelector('[name="attachment_data[0][attach_id]"]').value, '123', 'the attachment itself is not touched');
+
+    const without = editor(t);
+    without.form.querySelector('[name="attachment_data[0][attach_id]"]').remove();
+    without.load();
+    assert.doesNotMatch(notice(without.w), /עטעטשמענטס/);
+    assert.match(notice(without.w), /שיק/);
+});
+
 test('consumes the marker so subsequent initialization cannot overwrite further typing', t => {
     const { w, message, activity, load } = editor(t);
     load();
