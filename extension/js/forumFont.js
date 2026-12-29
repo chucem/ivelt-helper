@@ -37,16 +37,26 @@
 
 		const file = items.forumFontFile;
 		if(items.forumFont === 'file' && file && file.data){
-			const source = Uint8Array.from(atob(file.data), c => c.charCodeAt(0)).buffer;
-			return { regular: source, bold: file.variable ? source : null };
+			const source = decodeFile(file.data);
+			return { regular: source, bold: file.variable ? source : null, isFile: true };
 		}
 
 		return null;
 	}
 
+	// A plain loop: Uint8Array.from() with a function froze a phone for most of a second on a big font
+	function decodeFile(data){
+		const binary = atob(data);
+		const bytes = new Uint8Array(binary.length);
+		for(let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+		return bytes.buffer;
+	}
+
 	async function apply(){
 		const run = ++latest;
-		const items = await chrome.storage.local.get(['forumFont', 'forumFontName', 'forumFontFile']);
+		const items = await chrome.storage.local.get(['forumFont', 'forumFontName']);
+		// the file can be big, so it's only read when it's the one chosen
+		if(items.forumFont === 'file') Object.assign(items, await chrome.storage.local.get('forumFontFile'));
 		const font = await getFont(items).catch(() => null);
 		if(run !== latest || notForum) return; // changed again meanwhile
 
@@ -54,16 +64,26 @@
 		added = [];
 		if(!font) return;
 
-		FORUM_FONTS.forEach(family => {
+		for(const family of FORUM_FONTS){
+			// The browser reads a font file again for every name. Verdana, the forum's main font, comes
+			// first, and the page gets a turn before each of the others, so it doesn't freeze meanwhile
+			if(font.isFile && added.length){
+				await new Promise(resolve => setTimeout(resolve));
+				if(run !== latest || notForum) return;
+			}
 			const own = `local(${quote(family)})`;
 			[['400', font.regular, own], ['700', font.bold, `local(${quote(family + ' Bold')}), ${own}`]].forEach(([weight, source, ownSource]) => {
 				if(!source) return;
 				// the real font of that name first, for the letters the chosen one doesn't have
-				added.push(new FontFace(family, ownSource, { weight }));
-				added.push(new FontFace(family, source, { weight, unicodeRange: font.range || 'U+0-10FFFF' }));
+				addFace(new FontFace(family, ownSource, { weight }));
+				addFace(new FontFace(family, source, { weight, unicodeRange: font.range || 'U+0-10FFFF' }));
 			});
-		});
-		added.forEach(face => document.fonts.add(face));
+		}
+	}
+
+	function addFace(face){
+		added.push(face);
+		document.fonts.add(face);
 	}
 
 	apply();
