@@ -51,7 +51,8 @@
     const PM_QUOTE_MS = 60000;
 
     function isPmView() {
-        return /\/ucp\.php$/.test(location.pathname) && !!document.querySelector('.post-buttons a[href*="action=quote"]');
+        return /\/ucp\.php$/.test(location.pathname)
+            && [...document.querySelectorAll('.post-buttons a[href*="action=quote"]')].some((link) => !isPmQuotePost(link));
     }
 
     function init() {
@@ -344,11 +345,18 @@
 
     // The forum's own ציטיר buttons of the post (not the extension's "ציטיר לעצטע", which has
     // "last"): the one on the bar, and phpBB's copy of it in the ⋯ menu. A private message's goes
-    // to "action=quote", and the earlier posts or messages under a reply box quote with addquote()
+    // to "action=quote", and the earlier posts or messages under a reply box quote with addquote().
+    // Not the button that quotes the post in a new private message ("action=quotepost"), which only
+    // looks alike: marking it made two "ציטיר אנגעצייכנט" buttons, and putting it back gave it the
+    // ציטיר button's icon and words
     const QUOTE_LINKS = '.post-buttons a[href*="mode=quote"], .post-buttons a[href*="action=quote"], .post-buttons a[onclick*="addquote("]';
     function findQuoteLinks(post) {
         return [...post.querySelectorAll(QUOTE_LINKS)]
-            .filter((link) => !link.querySelector('.last'));
+            .filter((link) => !link.querySelector('.last') && !isPmQuotePost(link));
+    }
+
+    function isPmQuotePost(link) {
+        return /[?&]action=quotepost\b/.test(link.getAttribute('href') || '');
     }
 
     // The post's or message's number, from its quote button (those under a reply box have no id)
