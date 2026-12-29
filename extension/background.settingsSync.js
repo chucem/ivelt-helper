@@ -63,6 +63,8 @@ const SYNCED_SETTINGS = [
   'printLikesStyle',
   'quoteSourceLink',
   'editorUndo',
+  'forumFont', // not forumFontFile, a font is too big to sync: a computer without it shows the regular font
+  'forumFontName',
   'themesEnabled',
   'theme',
   'customTheme'

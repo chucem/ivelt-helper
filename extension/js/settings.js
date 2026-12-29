@@ -29,6 +29,8 @@ const preferencesOptions = [
 	'splitPmNotifs',
 	'upDownArrowKeys',
 	'spoilerPolish',
+	'forumFont',
+	'forumFontName',
 	'imageResizer',
 	'pasteImages',
 	'driveUpload',
@@ -249,6 +251,7 @@ function initSettings() {
 
 		initThemePicker(items.theme, items.customTheme);
 		initThemesToggle(items.themesEnabled);
+		initFontSetting(items);
 		initSettingsSyncToggle(items.settingsSync);
 
 		startListeners();
