@@ -39,17 +39,38 @@ function enchancePage(items) {
           firstStickyFound = true;
 
           if (!btn.classList.contains('sticky-post')) {
+            keepSubjectClear(btn);
             btn.style.left = `${btnRect.left}px`; // Keep the original X position
             btn.classList.add('sticky-post');
           }
         } else {
           if (btn.classList.contains('sticky-post')) {
-            btn.classList.remove('sticky-post');
-            btn.style.left = '';
+            unstick(btn);
           }
         }
       });
     };
+
+    const unstick = (btn) => {
+      btn.classList.remove('sticky-post');
+      btn.style.left = '';
+      keepSubjectClear(btn); // the buttons may have got wider while they were kept on screen
+    };
+
+    // On a resize, and after a first like (js/whoLiked.js), phpBB checks if the buttons fit. Kept on
+    // screen they have more room than in the post, so they could fit there and then go to a second
+    // row back in the post. So they're put back in the post, checked once more, and kept again, all
+    // before the page is drawn. In a new frame, once every listener of this resize is done; the
+    // second resize finds nothing kept on screen, so it ends there
+    window.addEventListener('resize', () => {
+      const isStuck = btn => btn.classList.contains('sticky-post');
+      if (![...postButtons].some(isStuck)) return;
+      requestAnimationFrame(() => {
+        [...postButtons].filter(isStuck).forEach(unstick);
+        window.dispatchEvent(new Event('resize'));
+        checkStickyPosition();
+      });
+    });
 
     window.addEventListener('scroll', checkStickyPosition); // 100ms debounce delay
     checkStickyPosition();
@@ -369,24 +390,24 @@ function showCopiedTip(anchor, text = 'לינק קאפירט ✓') {
 // leaves 180px, so our added buttons (and the who-liked arrow) covered the end of long subjects
 // instead of making them wrap earlier (p7128514, p7128340). Updates as buttons are added, liked,
 // or folded into the ⋯ menu, while ignoring the wider .sticky-post frame while scrolling
-function keepSubjectClearOfButtons() {
-  const update = (btn) => {
-    if (btn.classList.contains('sticky-post')) return;
-    const heading = btn.parentElement?.querySelector(':scope > h3');
-    if (!heading) return;
-    const width = btn.getBoundingClientRect().width;
-    if (width > 0) {
-      heading.style.setProperty('--ih-post-buttons-width', `${Math.max(180, Math.ceil(width) + 8)}px`);
-    }
-  };
+function keepSubjectClear(btn) {
+  if (btn.classList.contains('sticky-post')) return;
+  const heading = btn.parentElement?.querySelector(':scope > h3');
+  if (!heading) return;
+  const width = btn.getBoundingClientRect().width;
+  if (width > 0) {
+    heading.style.setProperty('--ih-post-buttons-width', `${Math.max(180, Math.ceil(width) + 8)}px`);
+  }
+}
 
+function keepSubjectClearOfButtons() {
   const observer = new ResizeObserver((entries) => {
-    entries.forEach((entry) => update(entry.target));
+    entries.forEach((entry) => keepSubjectClear(entry.target));
   });
 
   document.querySelectorAll('.has-profile .postbody .post-buttons').forEach((btn) => {
     observer.observe(btn);
-    update(btn);
+    keepSubjectClear(btn);
   });
 }
 
