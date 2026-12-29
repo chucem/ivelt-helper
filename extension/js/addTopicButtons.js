@@ -212,8 +212,16 @@ function addDeleteButtonsWhenProfileReady() {
     const observer = new MutationObserver(() => {
         if (!header.querySelector('a[href*="mode=viewprofile"]')) return;
         observer.disconnect();
-        document.querySelectorAll('.post-buttons').forEach(addDeletePostButton);
-        parseDocument($('body'));
+        document.querySelectorAll('.post-buttons').forEach(buttons => {
+            if (buttons.querySelector('.ih-delete-post')) return;
+            addDeletePostButton(buttons);
+            if (!buttons.querySelector('.ih-delete-post')) return;
+            // phpBB sets up this post's ⋯ menu again, now with the delete button. As in addBtn, the
+            // earlier menu goes first, or the post has two
+            renewButtonItems(buttons);
+            buttons.querySelector(':scope > .responsive-menu')?.remove();
+            parseDocument($(buttons.closest('.post')));
+        });
     });
     observer.observe(header, { childList: true, subtree: true });
 }
