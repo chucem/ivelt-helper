@@ -50,6 +50,15 @@
         "*://*.ivelt.com/forum/",
         "*://*.ivelt.com/forum/?*"
       ],
+      "js": ["js/englishOrder.js"],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "*://*.ivelt.com/forum/*.php*",
+        "*://*.ivelt.com/forum/",
+        "*://*.ivelt.com/forum/?*"
+      ],
       "css": ["css/whatsNew.css"],
       "js": ["js/whatsNew.data.js", "js/whatsNew.js"]
     },
