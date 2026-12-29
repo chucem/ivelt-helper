@@ -49,6 +49,19 @@
     }
 }
 
+/* phpBB reserves a fixed 180px next to a post's subject for .post-buttons (bidi.css / content.css).
+   With our added buttons (and the who-liked arrow) the bar is often wider, so a long subject ran
+   under the buttons instead of wrapping earlier. js/pageEnhancements.js keeps --ih-post-buttons-width
+   matched to each post's bar; body.rtl beats the forum's .rtl selector, which loads after this file */
+@media screen and (min-width: 701px) {
+    body.rtl .has-profile .postbody h3 {
+        margin-left: var(--ih-post-buttons-width, 180px);
+    }
+    body:not(.rtl) .has-profile .postbody h3 {
+        margin-right: var(--ih-post-buttons-width, 180px);
+    }
+}
+
 /* The extra post buttons (and the marked quote button) have an inline beige background in
    js/addTopicButtons.js, which marks them on the bar. In the ⋯ menu (on a phone, or zoomed in)
    they're plain rows like the forum's own, on the menu's color (phpBB's copies there have no
